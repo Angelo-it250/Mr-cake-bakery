@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6b2d25"><title>Mr Cake Bakery</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span class="logo">🍰</span><span>Mr Cake Bakery<small>Freshly baked with love</small></span></a>
+<nav><a href="#menu">Menu</a><a href="#about">About</a><button class="admin-link" id="adminOpen">Admin</button><button class="cart-btn" id="cartOpen">Cart <b id="cartCount">0</b></button></nav></header>
+<section class="hero"><div class="hero-copy"><p class="eyebrow">A LITTLE JOY IN EVERY BITE</p><h1>Make every moment<br><em>a little sweeter.</em></h1><p>Beautiful cakes and delicious snacks, freshly prepared for your special moments.</p><a class="primary" href="#menu">Explore our menu</a></div><div class="hero-art"><div class="hero-photo"></div><span class="stamp">BAKED<br>WITH LOVE ♥</span></div></section>
+<main>
+<section class="intro" id="menu"><p class="eyebrow">MADE FRESH FOR YOU</p><h2>Our delicious menu</h2><p>Choose your favourite treats and add them to your order.</p></section>
+<div class="toolbar"><div class="filters" id="filters"></div><input id="search" type="search" placeholder="Search cakes & snacks…"></div>
+<section class="products" id="products"></section>
+<section class="about" id="about"><div><p class="eyebrow">OUR PROMISE</p><h2>Good moments start<br>with something sweet.</h2><p>From birthday celebrations to everyday cravings, Mr Cake Bakery makes treats with care. Contact us to discuss custom cake designs and special orders.</p></div><div class="about-note">🎂 <strong>Made for your moments</strong><span>Birthdays · Weddings · Everyday treats</span></div></section>
+</main>
+<footer>© <span id="year"></span> Mr Cake Bakery · Freshly baked with love</footer>
+<div class="overlay" id="cartModal"><div class="modal"><button class="close" data-close="cartModal">×</button><h2>Your order</h2><div id="cartItems"></div><div class="total" id="cartTotal">Total: 0 RWF</div><label>Your name<input id="customerName" placeholder="Your name"></label><label>Phone number<input id="customerPhone" placeholder="07…"></label><label>Pickup / delivery details<textarea id="orderNotes" placeholder="Date, location and any special instructions"></textarea></label><button class="primary full" id="checkout">Order on WhatsApp</button><p class="hint">WhatsApp ordering uses the bakery number configured by the admin.</p></div></div>
+<div class="overlay" id="adminModal"><div class="modal admin-modal"><button class="close" data-close="adminModal">×</button><h2>Bakery admin</h2><div id="adminLogin"><p>Enter your admin PIN to manage the menu.</p><input id="adminPin" type="password" placeholder="Admin PIN"><button class="primary full" id="loginBtn">Sign in</button><p class="hint">Demo PIN: 1234. Change it in the app code before publishing.</p></div><div id="adminPanel" hidden><div class="admin-tabs"><button class="active" data-tab="manage">Products</button><button data-tab="settings">Settings</button></div><div id="manageTab"><form id="productForm"><input type="hidden" id="productId"><label>Product name<input id="pName" required placeholder="e.g. Chocolate cake"></label><label>Category<select id="pCategory"><option>Cakes</option><option>Snacks</option></select></label><label>Price (RWF)<input id="pPrice" type="number" min="0" required></label><label>Photo URL<input id="pImage" placeholder="Paste an image URL"></label><label>Description<input id="pDesc" placeholder="Short description"></label><button class="primary full">Save product</button></form><div id="adminProducts"></div></div><div id="settingsTab" hidden><label>Bakery WhatsApp number<input id="waNumber" placeholder="2507XXXXXXXX"></label><button class="primary full" id="saveSettings">Save settings</button><p class="hint">Use country code without + or spaces, e.g. 2507XXXXXXXX.</p><button class="secondary full" id="resetMenu">Restore sample menu</button></div><button class="secondary full" id="logoutBtn">Sign out</button></div></div></div>
+<script src="app.js"></script></body></html>

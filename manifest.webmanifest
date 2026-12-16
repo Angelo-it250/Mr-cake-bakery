@@ -1,0 +1,10 @@
+{
+  "name": "Mr Cake Bakery",
+  "short_name": "Mr Cake",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fffaf5",
+  "theme_color": "#6b2d25",
+  "description": "Browse cakes and snacks and place bakery orders.",
+  "icons": []
+}
