@@ -1,0 +1,99 @@
+// Supabase public project settings. The publishable key is designed for browser use;
+// database access is still controlled by Row Level Security policies.
+const SUPABASE_URL = "https://bszzivzooszfmgfjespl.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Jwu2uKSJJFbXhRc1ZFJiRQ_QEoh44Bk";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+let owner = null, products = [], currentImageUrl = "";
+
+function message(id, text) { $(id).textContent = text || ""; }
+function money(value) { return Number(value || 0).toLocaleString("en-US") + " RWF"; }
+function safe(value) { return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+async function verifyOwner() {
+  const { data: { user }, error } = await db.auth.getUser();
+  if (error || !user) return false;
+  const { data: profile, error: profileError } = await db.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  if (profileError || profile?.role !== "owner") {
+    await db.auth.signOut();
+    message("loginMessage", "This account is not authorized as the bakery owner.");
+    return false;
+  }
+  owner = user;
+  $("loginView").hidden = true; $("dashboard").hidden = false; $("logout").hidden = false;
+  await Promise.all([loadProducts(), loadOrders(), loadSettings()]);
+  return true;
+}
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); message("loginMessage", "Signing in…");
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) { message("loginMessage", error.message); return; }
+  if (!await verifyOwner()) message("loginMessage", "Unable to verify owner access.");
+});
+$("logout").addEventListener("click", async () => { await db.auth.signOut(); owner = null; $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; $("password").value = ""; });
+
+async function loadProducts() {
+  const { data, error } = await db.from("products").select("*").order("created_at", { ascending: false });
+  if (error) { message("globalMessage", "Products: " + error.message); return; }
+  products = data || []; $("productCount").textContent = products.length;
+  $("productsList").innerHTML = products.map(p => `<div class="item"><div class="item-main">${p.image_url ? `<img class="thumb" src="${safe(p.image_url)}" alt="">` : '<div class="thumb"></div>'}<div><strong>${safe(p.name)}</strong><small>${safe(p.category)} · ${money(p.price)} · ${p.available ? "Available" : "Hidden"}</small></div></div><div class="item-actions"><button data-edit="${p.id}">Edit</button><button class="danger" data-delete="${p.id}">Delete</button></div></div>`).join("") || "<p>No products yet. Add your first product.</p>";
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editProduct(b.dataset.edit));
+  document.querySelectorAll("[data-delete]").forEach(b => b.onclick = () => deleteProduct(b.dataset.delete));
+}
+$("newProduct").onclick = () => { $("productForm").hidden = false; $("productForm").reset(); $("productId").value = ""; currentImageUrl = ""; $("productAvailable").checked = true; };
+$("cancelProduct").onclick = () => { $("productForm").hidden = true; };
+function editProduct(id) {
+  const p = products.find(x => x.id === id); if (!p) return;
+  $("productForm").hidden = false; $("productId").value = p.id; $("productName").value = p.name;
+  $("productCategory").value = p.category; $("productPrice").value = p.price;
+  $("productDescription").value = p.description || ""; $("productAvailable").checked = p.available;
+  $("productImage").value = ""; currentImageUrl = p.image_url || "";
+  $("productForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("productForm").addEventListener("submit", async e => {
+  e.preventDefault(); message("productMessage", "Saving…");
+  const id = $("productId").value; const file = $("productImage").files[0];
+  if (file) {
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${crypto.randomUUID()}.${ext}`;
+    const { error: uploadError } = await db.storage.from("bakery-images").upload(path, file, { upsert: false, contentType: file.type });
+    if (uploadError) { message("productMessage", "Photo upload failed: " + uploadError.message); return; }
+    currentImageUrl = db.storage.from("bakery-images").getPublicUrl(path).data.publicUrl;
+  }
+  const row = { name: $("productName").value.trim(), category: $("productCategory").value, price: Number($("productPrice").value), description: $("productDescription").value.trim(), image_url: currentImageUrl || null, available: $("productAvailable").checked, updated_at: new Date().toISOString() };
+  const result = id ? await db.from("products").update(row).eq("id", id) : await db.from("products").insert(row);
+  if (result.error) { message("productMessage", result.error.message); return; }
+  message("productMessage", "Product saved."); $("productForm").hidden = true; await loadProducts();
+});
+async function deleteProduct(id) {
+  if (!confirm("Delete this product?")) return;
+  const { error } = await db.from("products").delete().eq("id", id);
+  if (error) { message("globalMessage", error.message); return; }
+  await loadProducts();
+}
+async function loadOrders() {
+  const { data, error } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(100);
+  if (error) { message("globalMessage", "Orders: " + error.message); return; }
+  $("orderCount").textContent = (data || []).length;
+  $("ordersList").innerHTML = (data || []).map(o => `<article class="item"><div><strong>${safe(o.customer_name)} · ${money(o.total_amount)}</strong><small>${safe(o.phone)} · ${safe(o.email || "")}<br>${safe(o.delivery_address || o.notes || "")}<br>${new Date(o.created_at).toLocaleString()}</small></div><div class="item-actions"><span class="pill">${safe(o.payment_status)}</span><select data-status="${o.id}" aria-label="Order status"><option value="pending" ${o.status==="pending"?"selected":""}>Pending</option><option value="confirmed" ${o.status==="confirmed"?"selected":""}>Confirmed</option><option value="preparing" ${o.status==="preparing"?"selected":""}>Preparing</option><option value="ready" ${o.status==="ready"?"selected":""}>Ready</option><option value="delivered" ${o.status==="delivered"?"selected":""}>Delivered</option><option value="cancelled" ${o.status==="cancelled"?"selected":""}>Cancelled</option></select></div></article>`).join("") || "<p>No orders have been saved yet.</p>";
+  document.querySelectorAll("[data-status]").forEach(s => s.onchange = async () => { const { error } = await db.from("orders").update({status:s.value}).eq("id",s.dataset.status); if(error) message("globalMessage", error.message); });
+}
+$("refreshOrders").onclick = loadOrders;
+async function loadSettings() {
+  const { data, error } = await db.from("bakery_settings").select("*").eq("id", 1).maybeSingle();
+  if (error) { message("globalMessage", "Settings: " + error.message); return; }
+  if (data) { $("bakeryName").value = data.bakery_name || "Mr Cake Bakery"; $("whatsapp").value = data.whatsapp_number || ""; $("contactEmail").value = data.contact_email || ""; $("address").value = data.address || ""; $("announcement").value = data.announcement || ""; }
+}
+$("settingsForm").addEventListener("submit", async e => {
+  e.preventDefault(); message("settingsMessage", "Saving…");
+  const row = { id:1, bakery_name:$("bakeryName").value.trim(), whatsapp_number:$("whatsapp").value.trim(), contact_email:$("contactEmail").value.trim(), address:$("address").value.trim(), announcement:$("announcement").value.trim(), currency:"RWF", updated_at:new Date().toISOString() };
+  const { error } = await db.from("bakery_settings").upsert(row, { onConflict:"id" });
+  message("settingsMessage", error ? error.message : "Settings saved.");
+});
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("active", x === b));
+  ["productsView","ordersView","settingsView"].forEach(id => $(id).hidden = id !== b.dataset.view);
+});
+db.auth.onAuthStateChange((_event, session) => { if (!session && owner) { owner = null; $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; } });
+verifyOwner();
