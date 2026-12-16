@@ -1,16 +1,17 @@
+
 const sample=[
-{id:1,name:"Classic Birthday Cake",category:"Cakes",price:25000,desc:"Soft, fluffy cake for your celebration.",image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700"},
-{id:2,name:"Chocolate Fudge Cake",category:"Cakes",price:30000,desc:"Rich chocolate layers and smooth frosting.",image:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=700"},
-{id:3,name:"Vanilla Cream Cake",category:"Cakes",price:22000,desc:"A light vanilla cake with creamy finish.",image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=700"},
-{id:4,name:"Cupcakes (6 pieces)",category:"Cakes",price:12000,desc:"Colourful little treats for sharing.",image:"https://images.unsplash.com/photo-1519869325930-281384150729?w=700"},
-{id:5,name:"Fresh Doughnuts",category:"Snacks",price:3000,desc:"Soft, freshly made doughnuts.",image:"https://images.unsplash.com/photo-1551024506-0ksc5f5c2d1?w=700"},
-{id:6,name:"Samosas (5 pieces)",category:"Snacks",price:5000,desc:"Crispy savoury bites.",image:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700"},
-{id:7,name:"Cookies (6 pieces)",category:"Snacks",price:6000,desc:"Golden, crunchy homemade cookies.",image:"https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=700"},
-{id:8,name:"Spring Rolls (5 pieces)",category:"Snacks",price:5000,desc:"Crispy rolls with a tasty filling.",image:"https://images.unsplash.com/photo-1544025162-d76694265947?w=700"}
-{id:8,name:"Spring Rolls (5 pieces)",category:"Snacks",price:5000,desc:"Crispy rolls with a tasty filling.",image:"https://images.unsplash.com/photo-1544025162-d76694265947?w=700"}
+{id:1,name:"Birthday Cake",category:"Cakes",price:25000,desc:"Beautiful birthday cake.",image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700"},
+{id:2,name:"Wedding Cake",category:"Cakes",price:80000,desc:"Elegant wedding cake.",image:"https://images.unsplash.com/photo-1535254973040-607b474cb50d?w=700"},
+{id:3,name:"Chocolate Cake",category:"Cakes",price:30000,desc:"Rich chocolate cake.",image:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=700"},
+{id:4,name:"Vanilla Cake",category:"Cakes",price:22000,desc:"Delicious vanilla cake.",image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=700"},
+{id:5,name:"Doughnuts",category:"Snacks",price:3000,desc:"Fresh doughnuts.",image:"https://images.unsplash.com/photo-1551024506-0b5c5f5c2d1?w=700"},
+{id:6,name:"Samosas",category:"Snacks",price:5000,desc:"Crispy samosas.",image:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700"},
+{id:7,name:"Cookies",category:"Snacks",price:6000,desc:"Homemade cookies.",image:"https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=700"},
+{id:8,name:"Cupcakes",category:"Snacks",price:12000,desc:"Delicious cupcakes.",image:"https://images.unsplash.com/photo-1519869325930-281384150729?w=700"},
+{id:9,name:"Spring Rolls",category:"Snacks",price:5000,desc:"Crispy spring rolls.",image:"https://images.unsplash.com/photo-1544025162-d76694265947?w=700"}
 ];
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let products=read("mcb_products",sample),cart=[],category="All",wa=localStorage.getItem("mcb_whatsapp")||"";
+let products=read("mcb_products",sample),cart=[],category="All",wa=localStorage.getItem("mcb_whatsapp")||"250786634974";
 const money=n=>Number(n).toLocaleString("en-US")+" RWF";
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem("mcb_products",JSON.stringify(products))}
