@@ -31,3 +31,4 @@ $("logoutBtn").onclick=()=>{$("adminPanel").hidden=true;$("adminLogin").hidden=f
 $("resetMenu").onclick=()=>{if(confirm("Restore the original sample products?")){products=sample;save();renderAdmin();renderProducts()}};
 $("year").textContent=new Date().getFullYear();renderFilters();renderProducts();renderCart();$("waNumber").value=wa;
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));
+image:"wedding-cake-photo.webp"
