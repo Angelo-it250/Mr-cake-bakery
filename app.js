@@ -7,6 +7,7 @@ const sample=[
 {id:6,name:"Samosas (5 pieces)",category:"Snacks",price:5000,desc:"Crispy savoury bites.",image:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700"},
 {id:7,name:"Cookies (6 pieces)",category:"Snacks",price:6000,desc:"Golden, crunchy homemade cookies.",image:"https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=700"},
 {id:8,name:"Spring Rolls (5 pieces)",category:"Snacks",price:5000,desc:"Crispy rolls with a tasty filling.",image:"https://images.unsplash.com/photo-1544025162-d76694265947?w=700"}
+{id:8,name:"Spring Rolls (5 pieces)",category:"Snacks",price:5000,desc:"Crispy rolls with a tasty filling.",image:"https://images.unsplash.com/photo-1544025162-d76694265947?w=700"}
 ];
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let products=read("mcb_products",sample),cart=[],category="All",wa=localStorage.getItem("mcb_whatsapp")||"";
