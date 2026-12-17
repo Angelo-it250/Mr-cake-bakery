@@ -111,7 +111,7 @@ async function loadOrders() {
       </div>
       <div class="item-actions">
         <span class="pill">${safe(o.payment_status)}</span>
-        <select data-status="${o.id}" aria-label="Order status">
+        <select data-status="${o.id}" data-current-status="${safe(o.status || "pending")}" aria-label="Order status">
           <option value="pending" ${o.status==="pending"?"selected":""}>Pending</option>
           <option value="confirmed" ${o.status==="confirmed"?"selected":""}>Confirmed</option>
           <option value="preparing" ${o.status==="preparing"?"selected":""}>Preparing</option>
@@ -123,9 +123,27 @@ async function loadOrders() {
     </article>`;
   }).join("") || "<p>No orders have been saved yet.</p>";
 
-  document.querySelectorAll("[data-status]").forEach(s => s.onchange = async () => {
-    const { error } = await db.from("orders").update({status:s.value}).eq("id",s.dataset.status);
-    if(error) message("globalMessage", error.message);
+  document.querySelectorAll("[data-status]").forEach(s => {
+    s.onchange = async () => {
+      const previousStatus = s.dataset.currentStatus || "";
+      const newStatus = s.value;
+      s.disabled = true;
+      message("globalMessage", "Updating order status…");
+
+      const { error } = await db.from("orders")
+        .update({ status: newStatus })
+        .eq("id", s.dataset.status);
+
+      s.disabled = false;
+      if (error) {
+        s.value = previousStatus;
+        message("globalMessage", "Status update failed: " + error.message);
+        return;
+      }
+
+      s.dataset.currentStatus = newStatus;
+      message("globalMessage", "Order status updated successfully.");
+    };
   });
 }
 $("refreshOrders").onclick = loadOrders;
