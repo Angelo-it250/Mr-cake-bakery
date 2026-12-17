@@ -13,6 +13,30 @@ const money=n=>Number(n).toLocaleString("en-US")+" RWF";
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem("mcb_products",JSON.stringify(products))}
 
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function renderFilters() {
+  $("filters").innerHTML = ["All", "Cakes", "Snacks"]
+    .map(c => `<button class="filter ${category === c ? "active" : ""}" data-cat="${c}">${c}</button>`)
+    .join("");
+
+  document.querySelectorAll("[data-cat]").forEach(b => {
+    b.onclick = () => {
+      category = b.dataset.cat;
+      renderFilters();
+      renderProducts();
+    };
+  });
+}
+
 function renderProducts() {
   let q = $("search").value.toLowerCase();
 
