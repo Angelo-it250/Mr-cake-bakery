@@ -1,24 +1,82 @@
 
-const sample=[
-{id:1,name:"Birthday Cake",category:"Cakes",price:25000,desc:"Beautiful birthday cake.",image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700"},
-{id:2,name:"Wedding Cake",category:"Cakes",price:80000,desc:"Elegant wedding cake.",image:"https://images.unsplash.com/photo-1535254973040-607b474cb50d?w=700"},
-{id:3,name:"Chocolate Cake",category:"Cakes",price:30000,desc:"Rich chocolate cake.",image:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=700"},
-{id:4,name:"Vanilla Cake",category:"Cakes",price:22000,desc:"Delicious vanilla cake.",image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=700"},
-{id:5,name:"Doughnuts",category:"Snacks",price:3000,desc:"Fresh doughnuts.",image:"https://images.unsplash.com/photo-1551024506-0b5c5f5c2d1?w=700"},
-{id:6,name:"Samosas",category:"Snacks",price:5000,desc:"Crispy samosas.",image:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700"},
-{id:7,name:"Cookies",category:"Snacks",price:6000,desc:"Homemade cookies.",image:"https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=700"},
-{id:8,name:"Cupcakes",category:"Snacks",price:12000,desc:"Delicious cupcakes.",image:"https://images.unsplash.com/photo-1519869325930-281384150729?w=700"},
-{id:9,name:"Spring Rolls",category:"Snacks",price:5000,desc:"Crispy spring rolls.",image:"https://images.unsplash.com/photo-1544025162-d76694265947?w=700"}
-];
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let products=read("mcb_products",sample),cart=[],category="All",wa=localStorage.getItem("mcb_whatsapp")||"250786634974";
+
+const SUPABASE_URL = "https://bszzivzooszfmgfjespl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Jwu2uKSJJFbXhRc1ZFJiRQ_QEoh44Bk";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let products = [];
+let cart = [];
+let category = "All";
+let wa = localStorage.getItem("mcb_whatsapp") || "250786634974";
 const money=n=>Number(n).toLocaleString("en-US")+" RWF";
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem("mcb_products",JSON.stringify(products))}
-function renderFilters(){ $("filters").innerHTML=["All","Cakes","Snacks"].map(c=>`<button class="filter ${category===c?"active":""}" data-cat="${c}">${c}</button>`).join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderFilters();renderProducts()})}
-function renderProducts(){let q=$("search").value.toLowerCase();let list=products.filter(p=>(category==="All"||p.category===category)&&(p.name+" "+p.desc).toLowerCase().includes(q));$("products").innerHTML=list.map(p=>`<article class="product"><img src="${esc(p.image||"")}" alt="${esc(p.name)}" onerror="this.src='https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery'"><div class="product-info"><small>${esc(p.category)}</small><h3>${esc(p.name)}</h3><p>${esc(p.desc||"Freshly prepared for you.")}</p><div class="product-bottom"><span class="price">${money(p.price)}</span><button class="add" data-add="${p.id}">+ Add</button></div></div></article>`).join("")||"<p>No products found.</p>";document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>add(Number(b.dataset.add)))}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function add(id){let p=products.find(x=>x.id===id);let line=cart.find(x=>x.id===id);line?line.qty++:cart.push({...p,qty:1});renderCart()}
+
+function renderProducts() {
+  let q = $("search").value.toLowerCase();
+
+  let list = products.filter(p =>
+    (category === "All" || p.category === category) &&
+    (p.name + " " + p.desc).toLowerCase().includes(q)
+  );
+
+  $("products").innerHTML = list.map(p => `
+    <article class="product">
+      <img src="${esc(p.image || "")}" alt="${esc(p.name)}"
+      onerror="this.src='https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery'">
+      <div class="product-info">
+        <small>${esc(p.category)}</small>
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.desc || "Freshly prepared for you.")}</p>
+        <div class="product-bottom">
+          <span class="price">${money(p.price)}</span>
+          <button class="add" data-add="${esc(p.id)}">+ Add</button>
+        </div>
+      </div>
+    </article>
+  `).join("") || "<p>No products found.</p>";
+
+  document.querySelectorAll("[data-add]").forEach(b =>
+    b.onclick = () => add(b.dataset.add)
+  );
+}
+
+async function loadProducts() {
+  $("products").innerHTML = "<p>Loading products...</p>";
+
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .eq("available", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Products loading error:", error.message);
+    $("products").innerHTML = "<p>Unable to load products. Please try again.</p>";
+    return;
+  }
+
+  products = (data || []).map(p => ({
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    price: Number(p.price),
+    desc: p.description || "",
+    image: p.image_url || ""
+  }));
+
+  renderProducts();
+}
+function add(id) {
+  let p = products.find(x => String(x.id) === String(id));
+  if (!p) return;
+
+  let line = cart.find(x => String(x.id) === String(id));
+  line ? line.qty++ : cart.push({...p, qty:1});
+
+  renderCart();
+}
 function renderCart(){$("cartCount").textContent=cart.reduce((a,x)=>a+x.qty,0);$("cartItems").innerHTML=cart.map(x=>`<div class="cart-row"><span>${esc(x.name)} × ${x.qty}</span><strong>${money(x.price*x.qty)} <button data-remove="${x.id}">Remove</button></strong></div>`).join("")||"<p>Your cart is empty.</p>";$("cartTotal").textContent="Total: "+money(cart.reduce((a,x)=>a+x.price*x.qty,0));document.querySelectorAll("[data-remove]").forEach(b=>{b.onclick=()=>{cart=cart.filter(x=>x.id!==Number(b.dataset.remove));renderCart()}})}
 $("search").oninput=renderProducts;$("cartOpen").onclick=()=>$("cartModal").classList.add("show");$("adminOpen").onclick=()=>$("adminModal").classList.add("show");document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove("show"));
 $("checkout").onclick=()=>{if(!cart.length)return alert("Your cart is empty.");if(!wa)return alert("Please ask the bakery admin to add the WhatsApp number in Admin → Settings.");let name=$("customerName").value.trim(),phone=$("customerPhone").value.trim();if(!name||!phone)return alert("Please enter your name and phone number.");let lines=cart.map(x=>`${x.name} x${x.qty} - ${money(x.price*x.qty)}`).join("\n");let total=cart.reduce((a,x)=>a+x.price*x.qty,0);let msg=`Hello Mr Cake Bakery! I would like to order:\n${lines}\nTotal: ${money(total)}\nName: ${name}\nMy phone: ${phone}\nDetails: ${$("orderNotes").value}`;window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(msg),"_blank")};
@@ -29,6 +87,10 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.query
 $("saveSettings").onclick=()=>{wa=$("waNumber").value.replace(/\D/g,"");localStorage.setItem("mcb_whatsapp",wa);alert("Settings saved.")};
 $("logoutBtn").onclick=()=>{$("adminPanel").hidden=true;$("adminLogin").hidden=false;$("adminPin").value=""};
 $("resetMenu").onclick=()=>{if(confirm("Restore the original sample products?")){products=sample;save();renderAdmin();renderProducts()}};
-$("year").textContent=new Date().getFullYear();renderFilters();renderProducts();renderCart();$("waNumber").value=wa;
+$("year").textContent=new Date().getFullYear();
+renderFilters();
+loadProducts();
+renderCart();
+$("waNumber").value=wa;
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));
 image:"wedding-cake-photo.webp"
