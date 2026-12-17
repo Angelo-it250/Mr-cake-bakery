@@ -73,11 +73,60 @@ async function deleteProduct(id) {
   await loadProducts();
 }
 async function loadOrders() {
+  message("globalMessage", "");
   const { data, error } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(100);
   if (error) { message("globalMessage", "Orders: " + error.message); return; }
-  $("orderCount").textContent = (data || []).length;
-  $("ordersList").innerHTML = (data || []).map(o => `<article class="item"><div><strong>${safe(o.customer_name)} · ${money(o.total_amount)}</strong><small>${safe(o.phone)} · ${safe(o.email || "")}<br>${safe(o.delivery_address || o.notes || "")}<br>${new Date(o.created_at).toLocaleString()}</small></div><div class="item-actions"><span class="pill">${safe(o.payment_status)}</span><select data-status="${o.id}" aria-label="Order status"><option value="pending" ${o.status==="pending"?"selected":""}>Pending</option><option value="confirmed" ${o.status==="confirmed"?"selected":""}>Confirmed</option><option value="preparing" ${o.status==="preparing"?"selected":""}>Preparing</option><option value="ready" ${o.status==="ready"?"selected":""}>Ready</option><option value="delivered" ${o.status==="delivered"?"selected":""}>Delivered</option><option value="cancelled" ${o.status==="cancelled"?"selected":""}>Cancelled</option></select></div></article>`).join("") || "<p>No orders have been saved yet.</p>";
-  document.querySelectorAll("[data-status]").forEach(s => s.onchange = async () => { const { error } = await db.from("orders").update({status:s.value}).eq("id",s.dataset.status); if(error) message("globalMessage", error.message); });
+
+  const orderRows = data || [];
+  const orderIds = orderRows.map(o => o.id);
+  const itemsByOrder = {};
+
+  if (orderIds.length) {
+    const { data: orderItems, error: itemsError } = await db
+      .from("order_items")
+      .select("order_id, product_name, quantity, unit_price, subtotal")
+      .in("order_id", orderIds);
+
+    if (itemsError) {
+      message("globalMessage", "Order items: " + itemsError.message);
+    } else {
+      (orderItems || []).forEach(item => {
+        (itemsByOrder[item.order_id] ||= []).push(item);
+      });
+    }
+  }
+
+  $("orderCount").textContent = orderRows.length;
+  $("ordersList").innerHTML = orderRows.map(o => {
+    const lines = itemsByOrder[o.id] || [];
+    const linesHtml = lines.length
+      ? lines.map(item => `<div class="order-line"><span>${safe(item.product_name)} × ${Number(item.quantity)}</span><span>${money(item.subtotal)}</span></div>`).join("")
+      : '<p class="no-order-lines">No item details found for this order.</p>';
+
+    return `<article class="item order-card">
+      <div class="order-info">
+        <strong>${safe(o.customer_name)} · ${money(o.total_amount)}</strong>
+        <small>${safe(o.phone)} · ${safe(o.email || "")}<br>${safe(o.delivery_address || o.notes || "")}<br>${new Date(o.created_at).toLocaleString()}</small>
+        <div class="order-lines"><strong>Products ordered (${lines.length})</strong>${linesHtml}</div>
+      </div>
+      <div class="item-actions">
+        <span class="pill">${safe(o.payment_status)}</span>
+        <select data-status="${o.id}" aria-label="Order status">
+          <option value="pending" ${o.status==="pending"?"selected":""}>Pending</option>
+          <option value="confirmed" ${o.status==="confirmed"?"selected":""}>Confirmed</option>
+          <option value="preparing" ${o.status==="preparing"?"selected":""}>Preparing</option>
+          <option value="ready" ${o.status==="ready"?"selected":""}>Ready</option>
+          <option value="delivered" ${o.status==="delivered"?"selected":""}>Delivered</option>
+          <option value="cancelled" ${o.status==="cancelled"?"selected":""}>Cancelled</option>
+        </select>
+      </div>
+    </article>`;
+  }).join("") || "<p>No orders have been saved yet.</p>";
+
+  document.querySelectorAll("[data-status]").forEach(s => s.onchange = async () => {
+    const { error } = await db.from("orders").update({status:s.value}).eq("id",s.dataset.status);
+    if(error) message("globalMessage", error.message);
+  });
 }
 $("refreshOrders").onclick = loadOrders;
 async function loadSettings() {
