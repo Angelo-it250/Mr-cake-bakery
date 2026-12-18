@@ -23,7 +23,7 @@ function esc(s) {
 }
 
 function renderFilters() {
-  $("filters").innerHTML = ["All", "Cakes", "Snacks"]
+  $("filters").innerHTML = ["All", "Cakes", "Snacks", "Soft Drinks"]
     .map(c => `<button class="filter ${category === c ? "active" : ""}" data-cat="${c}">${c}</button>`)
     .join("");
 
