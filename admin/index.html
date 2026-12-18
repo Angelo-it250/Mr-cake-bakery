@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header class="top"><a href="#" class="brand">🎂 Mr Cake Bakery <span>OWNER ADMIN</span></a><button id="logout" class="secondary" hidden>Sign out</button></header>
+<header class="top"><a href="#" class="brand">🎂 Mr Cake Bakery <span>OWNER ADMIN</span></a><div class="admin-notification-wrap"><button id="adminNotificationBell" class="notification-bell" hidden aria-label="Notifications">♧ <span id="adminNotificationCount" hidden>0</span></button><div id="adminNotificationPanel" class="notification-panel" hidden><strong>Notifications</strong><div id="adminNotificationList"><p>No notifications yet.</p></div></div></div><button id="logout" class="secondary" hidden>Sign out</button></header>
 <main>
 <section id="loginView" class="login card"><p class="eyebrow">PRIVATE AREA</p><h1>Owner sign in</h1><p>Sign in using the owner email and password created in Supabase Authentication.</p>
 <form id="loginForm"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Sign in</button><p id="loginMessage" class="message" role="status"></p></form></section>
