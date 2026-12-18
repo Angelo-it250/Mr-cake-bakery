@@ -185,7 +185,7 @@ $("checkout").onclick = async () => {
     const total = Number(data.total_amount);
     const lines = cart.map(x => `${x.name} x${x.qty} - ${money(x.price*x.qty)}`).join("\n");
     const msg = `Hello Mr Cake Bakery! I would like to order:\n${lines}\nTotal: ${money(total)}\nName: ${name}\nMy phone: ${phone}\nOrder ID: ${data.order_id}\nDetails: ${notes}`;
-    const whatsappUrl = "https://wa.me/" + wa + "?text=" + encodeURIComponent(msg);
+    const whatsappUrl = "https://web.whatsapp.com/send?phone=" + wa + "&text=" + encodeURIComponent(msg);
 
     cart = [];
     renderCart();
