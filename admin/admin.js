@@ -297,6 +297,7 @@ $("refreshOrders").onclick = async () => {
   button.textContent = "Refreshing…";
   try {
     await loadOrders();
+    message("globalMessage", "Orders updated");
   } catch (error) {
     message("globalMessage", "Refresh failed: " + (error.message || error));
   } finally {
