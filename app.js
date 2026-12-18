@@ -10,6 +10,33 @@ let category = "All";
 let wa = localStorage.getItem("mcb_whatsapp") || "250786634974";
 const money=n=>Number(n).toLocaleString("en-US")+" RWF";
 const $=id=>document.getElementById(id);
+let trackedOrder = null;
+let trackingPollTimer = null;
+let siteNotifications = [];
+function addSiteNotification(title, detail) {
+  siteNotifications.unshift({title, detail, time:new Date().toLocaleTimeString()});
+  siteNotifications = siteNotifications.slice(0, 12);
+  $("notificationCount").textContent = siteNotifications.length;
+  $("notificationCount").hidden = false;
+  $("notificationList").innerHTML = siteNotifications.map(n => `<div class="notification-item"><strong>${esc(n.title)}</strong><small>${esc(n.detail)} · ${esc(n.time)}</small></div>`).join("");
+}
+$("notificationBell").onclick = () => {
+  $("notificationPanel").hidden = !$("notificationPanel").hidden;
+  $("notificationCount").hidden = true;
+};
+async function pollTrackedOrder() {
+  if (!trackedOrder) return;
+  try {
+    const {data,error} = await db.functions.invoke("track-order", {body:{order_id:trackedOrder.orderId,phone:trackedOrder.phone}});
+    if (error || !data || data.success !== true) return;
+    const nextStatus = String(data.status || "pending").toLowerCase();
+    if (nextStatus !== trackedOrder.status) {
+      addSiteNotification("Order status updated", "Your order is now: " + nextStatus);
+      trackedOrder.status = nextStatus;
+    }
+  } catch (error) { console.warn("Notification check failed:", error); }
+}
+
 function save(){localStorage.setItem("mcb_products",JSON.stringify(products))}
 
 function esc(s) {
@@ -210,6 +237,13 @@ $("trackOrderForm").addEventListener("submit", async (event) => {
       { key: "delivered", title: "Delivered", detail: "Your order has been handed to you." }
     ];
     const status = String(data.status || "pending").toLowerCase();
+    const normalizedStatus = status;
+    if (trackedOrder && trackedOrder.orderId === orderId && trackedOrder.status !== normalizedStatus) {
+      addSiteNotification("Order status updated", "Your order is now: " + normalizedStatus);
+    }
+    trackedOrder = {orderId, phone, status:normalizedStatus};
+    if (trackingPollTimer) clearInterval(trackingPollTimer);
+    trackingPollTimer = setInterval(pollTrackedOrder, 25000);
     const placed = data.created_at
       ? new Date(data.created_at).toLocaleString()
       : "";
