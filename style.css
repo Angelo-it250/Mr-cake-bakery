@@ -33,3 +33,14 @@
 .tracking-steps li span:last-child{display:grid;gap:3px;padding:2px 0 12px}
 .tracking-steps small,.tracking-placed{font-size:11px;line-height:1.5;color:var(--muted)}
 .tracking-refresh-note{font-size:11px;color:var(--muted);margin:12px 0 0}
+
+/* In-site notifications */
+.notification-wrap,.admin-notification-wrap{position:relative;display:inline-block}
+.notification-bell{position:relative;border:1px solid #eaded5;background:#fffaf5;color:#6b2d25;border-radius:20px;padding:9px 13px;cursor:pointer;font-size:18px}
+.notification-bell span{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:#a63228;color:#fff;font-size:11px;line-height:18px}
+.notification-panel{position:absolute;right:0;top:calc(100% + 9px);width:min(320px,85vw);max-height:330px;overflow:auto;z-index:1000;background:#fff;border:1px solid #eaded5;border-radius:10px;padding:14px;box-shadow:0 10px 30px #3b211c22;color:#4b302b}
+.notification-panel>strong{display:block;margin-bottom:8px;color:#6b2d25}
+.notification-item{padding:9px 0;border-top:1px solid #f0e6df;font-size:12px}
+.notification-item strong,.notification-item small{display:block}
+.notification-item small{color:#89766e;margin-top:3px;line-height:1.4}
+@media(max-width:650px){.notification-panel{right:-45px}}
