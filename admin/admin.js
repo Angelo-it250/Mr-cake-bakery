@@ -5,6 +5,18 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Jwu2uKSJJFbXhRc1ZFJiRQ_QEoh44Bk
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 let owner = null, products = [], currentImageUrl = "";
+let knownOrderIds = null, orderPollTimer = null, adminNotifications = [];
+function addAdminNotification(title, detail) {
+  adminNotifications.unshift({title,detail,time:new Date().toLocaleTimeString()});
+  adminNotifications = adminNotifications.slice(0,15);
+  $("adminNotificationCount").textContent = adminNotifications.length;
+  $("adminNotificationCount").hidden = false;
+  $("adminNotificationList").innerHTML = adminNotifications.map(n => `<div class="notification-item"><strong>${safe(n.title)}</strong><small>${safe(n.detail)} · ${safe(n.time)}</small></div>`).join("");
+}
+$("adminNotificationBell").onclick = () => {
+  $("adminNotificationPanel").hidden = !$("adminNotificationPanel").hidden;
+  $("adminNotificationCount").hidden = true;
+};
 
 function message(id, text) { $(id).textContent = text || ""; }
 function money(value) { return Number(value || 0).toLocaleString("en-US") + " RWF"; }
@@ -21,7 +33,9 @@ async function verifyOwner() {
   }
   owner = user;
   $("loginView").hidden = true; $("dashboard").hidden = false; $("logout").hidden = false;
+  $("adminNotificationBell").hidden = false;
   await Promise.all([loadProducts(), loadOrders(), loadSettings()]);
+  if (!orderPollTimer) orderPollTimer = setInterval(loadOrders, 30000);
   return true;
 }
 
@@ -31,7 +45,7 @@ $("loginForm").addEventListener("submit", async e => {
   if (error) { message("loginMessage", error.message); return; }
   if (!await verifyOwner()) message("loginMessage", "Unable to verify owner access.");
 });
-$("logout").addEventListener("click", async () => { await db.auth.signOut(); owner = null; $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; $("password").value = ""; });
+$("logout").addEventListener("click", async () => { await db.auth.signOut(); owner = null; $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; $("adminNotificationBell").hidden = true; $("password").value = ""; });
 
 async function loadProducts() {
   const { data, error } = await db.from("products").select("*").order("created_at", { ascending: false });
@@ -78,6 +92,13 @@ async function loadOrders() {
   if (error) { message("globalMessage", "Orders: " + error.message); return; }
 
   const orderRows = data || [];
+  const freshIds = new Set(orderRows.map(o => String(o.id)));
+  if (knownOrderIds !== null) {
+    orderRows.filter(o => !knownOrderIds.has(String(o.id))).forEach(o =>
+      addAdminNotification("New customer order", (o.customer_name || "Customer") + " · " + money(o.total_amount))
+    );
+  }
+  knownOrderIds = freshIds;
   const orderIds = orderRows.map(o => o.id);
   const itemsByOrder = {};
 
@@ -162,5 +183,5 @@ document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("active", x === b));
   ["productsView","ordersView","settingsView"].forEach(id => $(id).hidden = id !== b.dataset.view);
 });
-db.auth.onAuthStateChange((_event, session) => { if (!session && owner) { owner = null; $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; } });
+db.auth.onAuthStateChange((_event, session) => { if (!session && owner) { owner = null; $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; $("adminNotificationBell").hidden = true; if (orderPollTimer) { clearInterval(orderPollTimer); orderPollTimer = null; } } });
 verifyOwner();
