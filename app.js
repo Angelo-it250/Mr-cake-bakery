@@ -211,19 +211,44 @@ $("trackOrderForm").addEventListener("submit", async (event) => {
       throw new Error(data?.error || "We could not find that order.");
     }
 
-    const labels = {
-      pending: "Pending",
-      confirmed: "Confirmed",
-      preparing: "Preparing",
-      ready: "Ready for pickup / delivery",
-      delivered: "Delivered",
-      cancelled: "Cancelled"
-    };
+    const steps = [
+      { key: "pending", title: "Order received", detail: "We have received your order." },
+      { key: "confirmed", title: "Confirmed", detail: "The bakery has confirmed your order." },
+      { key: "preparing", title: "Preparing", detail: "Your cake or snacks are being prepared." },
+      { key: "ready", title: "Ready", detail: "Your order is ready for pickup or delivery." },
+      { key: "delivered", title: "Delivered", detail: "Your order has been handed to you." }
+    ];
     const status = String(data.status || "pending").toLowerCase();
-    const displayStatus = labels[status] || status;
-    result.textContent = "Order found — current status: " + displayStatus +
-      (data.created_at ? " · Placed: " + new Date(data.created_at).toLocaleString() : "");
+    const placed = data.created_at
+      ? new Date(data.created_at).toLocaleString()
+      : "";
     result.className = "tracking-result success";
+
+    if (status === "cancelled") {
+      result.innerHTML = `
+        <div class="tracking-current cancelled">Order found · Status: Cancelled</div>
+        <p>This order has been cancelled. Please contact Mr Cake Bakery if you need help.</p>
+        ${placed ? `<small>Placed: ${esc(placed)}</small>` : ""}
+      `;
+    } else {
+      const currentIndex = steps.findIndex(step => step.key === status);
+      const safeIndex = currentIndex < 0 ? 0 : currentIndex;
+      const current = steps[safeIndex];
+      result.innerHTML = `
+        <div class="tracking-current">Current status: <strong>${esc(current.title)}</strong></div>
+        <p>${esc(current.detail)}</p>
+        <ol class="tracking-steps">
+          ${steps.map((step, index) => `
+            <li class="${index < safeIndex ? "complete" : index === safeIndex ? "current" : ""}">
+              <span class="tracking-dot">${index < safeIndex ? "✓" : index + 1}</span>
+              <span><strong>${esc(step.title)}</strong><small>${esc(step.detail)}</small></span>
+            </li>
+          `).join("")}
+        </ol>
+        ${placed ? `<small class="tracking-placed">Order placed: ${esc(placed)}</small>` : ""}
+        <p class="tracking-refresh-note">To see a new update, enter your details and tap Track my order again.</p>
+      `;
+    }
   } catch (error) {
     console.error("Order tracking error:", error);
     result.textContent = error.message || "Unable to track this order. Please check your details and try again.";
