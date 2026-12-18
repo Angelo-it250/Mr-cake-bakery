@@ -45,7 +45,7 @@ $("loginForm").addEventListener("submit", async e => {
   if (error) { message("loginMessage", error.message); return; }
   if (!await verifyOwner()) message("loginMessage", "Unable to verify owner access.");
 });
-$("logout").addEventListener("click", async () => { await db.auth.signOut(); owner = null; $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; $("adminNotificationBell").hidden = true; $("password").value = ""; });
+$("logout").addEventListener("click", async () => { await db.auth.signOut(); owner = null; if (orderPollTimer) { clearInterval(orderPollTimer); orderPollTimer = null; } $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; $("adminNotificationBell").hidden = true; $("password").value = ""; });
 
 async function loadProducts() {
   const { data, error } = await db.from("products").select("*").order("created_at", { ascending: false });
