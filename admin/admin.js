@@ -289,7 +289,21 @@ async function loadOrders() {
     };
   });
 }
-$("refreshOrders").onclick = loadOrders;
+$("refreshOrders").onclick = async () => {
+  const button = $("refreshOrders");
+  if (button.disabled) return;
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = "Refreshing…";
+  try {
+    await loadOrders();
+  } catch (error) {
+    message("globalMessage", "Refresh failed: " + (error.message || error));
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+};
 async function loadSettings() {
   const { data, error } = await db.from("bakery_settings").select("*").eq("id", 1).maybeSingle();
   if (error) { message("globalMessage", "Settings: " + error.message); return; }
