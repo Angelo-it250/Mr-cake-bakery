@@ -235,9 +235,7 @@ async function loadOrders() {
           <option value="delivered" ${o.status==="delivered"?"selected":""}>Delivered</option>
           <option value="cancelled" ${o.status==="cancelled"?"selected":""}>Cancelled</option>
         </select>
-        ${o.status === "delivered" && Date.now() - new Date(o.created_at).getTime() >= 30 * 24 * 60 * 60 * 1000
-          ? `<button class="danger" data-delete-order="${o.id}">Delete order</button>`
-          : ""}
+        <button class="danger" data-delete-order="${o.id}">Delete order</button>
       </div>
     </article>`;
   }).join("") || "<p>No orders have been saved yet.</p>";
@@ -245,9 +243,9 @@ async function loadOrders() {
   document.querySelectorAll("[data-delete-order]").forEach(button => {
     button.onclick = async () => {
       const orderId = button.dataset.deleteOrder;
-      if (!confirm("Delete this delivered order and its item details permanently? This cannot be undone.")) return;
+      if (!confirm("Delete this order and its item details permanently? This cannot be undone.")) return;
       button.disabled = true;
-      message("globalMessage", "Deleting old order…");
+      message("globalMessage", "Deleting order…");
 
       const { error: itemsError } = await db.from("order_items").delete().eq("order_id", orderId);
       if (itemsError) {
@@ -263,7 +261,7 @@ async function loadOrders() {
         return;
       }
 
-      message("globalMessage", "Old order deleted successfully.");
+      message("globalMessage", "Order deleted successfully.");
       await loadOrders();
     };
   });
