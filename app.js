@@ -7,7 +7,6 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let products = [];
 let cart = [];
 let category = "All";
-let wa = localStorage.getItem("mcb_whatsapp") || "250786634974";
 const money=n=>Number(n).toLocaleString("en-US")+" RWF";
 const $=id=>document.getElementById(id);
 let trackedOrder = null;
@@ -147,7 +146,6 @@ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$ (b.dataset.
 
 $("checkout").onclick = async () => {
   if (!cart.length) return alert("Your cart is empty.");
-  if (!wa) return alert("Please ask the bakery admin to add the WhatsApp number in Admin → Settings.");
 
   const name = $("customerName").value.trim();
   const phone = $("customerPhone").value.trim();
@@ -158,7 +156,6 @@ $("checkout").onclick = async () => {
   }
 
   const checkoutButton = $("checkout");
-  const whatsappWindow = window.open("about:blank", "_blank");
 
   checkoutButton.disabled = true;
   const originalButtonText = checkoutButton.textContent;
@@ -183,14 +180,6 @@ $("checkout").onclick = async () => {
     }
 
     const total = Number(data.total_amount);
-    const lines = cart.map(x => `${x.name} x${x.qty} - ${money(x.price*x.qty)}`).join("\n");
-    const msg = `Hello Mr Cake Bakery! I would like to order:\n${lines}\nTotal: ${money(total)}\nName: ${name}\nMy phone: ${phone}\nOrder ID: ${data.order_id}\nDetails: ${notes}`;
-    const encodedMessage = encodeURIComponent(msg);
-    const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-      (navigator.userAgentData && navigator.userAgentData.mobile);
-    const whatsappUrl = isMobileDevice
-      ? "https://wa.me/" + wa + "?text=" + encodedMessage
-      : "https://web.whatsapp.com/send?phone=" + wa + "&text=" + encodedMessage;
 
     cart = [];
     renderCart();
@@ -198,14 +187,9 @@ $("checkout").onclick = async () => {
     $("customerPhone").value = "";
     $("orderNotes").value = "";
 
-    if (whatsappWindow && !whatsappWindow.closed) {
-      whatsappWindow.location.href = whatsappUrl;
-    } else {
-      alert("Your order was saved successfully. Order ID: " + data.order_id + ". WhatsApp could not open automatically; please contact the bakery.");
-    }
+    alert("Your order was received successfully! Order ID: " + data.order_id + ".");
   } catch (error) {
     console.error("Order submission error:", error);
-    if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
     alert("Order was not saved. " + (error.message || "Please try again."));
   } finally {
     checkoutButton.disabled = false;
