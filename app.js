@@ -116,7 +116,6 @@ function renderCart() {
 
 $("search").oninput=renderProducts;
 $("cartOpen").onclick=()=>$("cartModal").classList.add("show");
-$("adminOpen").onclick=()=>$("adminModal").classList.add("show");
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove("show"));
 
 $("checkout").onclick = async () => {
@@ -181,14 +180,6 @@ $("checkout").onclick = async () => {
     checkoutButton.textContent = originalButtonText;
   }
 };
-
-$("loginBtn").onclick=()=>{if($("adminPin").value!=="1234")return alert("Incorrect PIN.");$("adminLogin").hidden=true;$("adminPanel").hidden=false;renderAdmin()};
-function renderAdmin(){$("adminProducts").innerHTML=products.map(p=>`<div class="admin-product"><span>${esc(p.name)} · ${money(p.price)}</span><span><button class="edit" data-edit="${p.id}">Edit</button><button data-del="${p.id}">Delete</button></span></div>`).join("");document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{let p=products.find(x=>x.id===Number(b.dataset.edit));$("productId").value=p.id;$("pName").value=p.name;$("pCategory").value=p.category;$("pPrice").value=p.price;$("pImage").value=p.image;$("pDesc").value=p.desc});document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Delete this product?")){products=products.filter(p=>p.id!==Number(b.dataset.del));save();renderAdmin();renderProducts()}})}
-$("productForm").onsubmit=e=>{e.preventDefault();let id=$("productId").value;let p={id:id?Number(id):Date.now(),name:$("pName").value,category:$("pCategory").value,price:Number($("pPrice").value),image:$("pImage").value,desc:$("pDesc").value};products=id?products.map(x=>x.id===Number(id)?p:x):[...products,p];save();e.target.reset();$("productId").value="";renderAdmin();renderProducts();alert("Product saved.")};
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("manageTab").hidden=b.dataset.tab!=="manage";$("settingsTab").hidden=b.dataset.tab!=="settings"});
-$("saveSettings").onclick=()=>{wa=$("waNumber").value.replace(/\D/g,"");localStorage.setItem("mcb_whatsapp",wa);alert("Settings saved.")};
-$("logoutBtn").onclick=()=>{$("adminPanel").hidden=true;$("adminLogin").hidden=false;$("adminPin").value=""};
-$("resetMenu").onclick=()=>{if(confirm("Restore the original sample products?")){products=sample;save();renderAdmin();renderProducts()}};
 
 $("trackOrderForm").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -263,6 +254,5 @@ $("year").textContent=new Date().getFullYear();
 renderFilters();
 loadProducts();
 renderCart();
-$("waNumber").value=wa;
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));
 image:"wedding-cake-photo.webp"
