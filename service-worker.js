@@ -1,5 +1,5 @@
 
-const CACHE = "mr-cake-v4";
+const CACHE = "mr-cake-v5";
 
 const FILES = [
   "./",
