@@ -26,20 +26,74 @@ function playAdminAlarm() {
     });
   } catch (error) { console.warn("Admin alarm unavailable:", error); }
 }
-function enableAdminAlerts() {
-  if ("Notification" in window && Notification.permission === "default") {
-    Notification.requestPermission().then(permission => {
-      message("globalMessage", permission === "granted" ? "Browser notifications enabled." : "Browser notifications were not allowed. Keep this dashboard open for sound alerts.");
-    });
-  }
+const VAPID_PUBLIC_KEY = "BIcmf39HqIIAkXOaK729R0z3hR9qk4M_2t7cDkFOwEOHRLlzOfBJ64lszaElzu-OSLK-shs3tBUVN-AHXZTmTqs";
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+}
+
+async function enableAdminAlerts() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (AudioContextClass) {
     adminAudioContext = adminAudioContext || new AudioContextClass();
-    if (adminAudioContext.state === "suspended") adminAudioContext.resume();
+    if (adminAudioContext.state === "suspended") await adminAudioContext.resume();
     playAdminAlarm();
   }
-  $("enableAdminAlerts").textContent = "Alerts enabled";
-  $("enableAdminAlerts").disabled = true;
+
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    message("globalMessage", "This browser does not support background push notifications.");
+    return;
+  }
+  if (!owner) {
+    message("globalMessage", "Please sign in as the bakery owner first.");
+    return;
+  }
+
+  try {
+    const permission = Notification.permission === "granted"
+      ? "granted"
+      : await Notification.requestPermission();
+    if (permission !== "granted") {
+      message("globalMessage", "Allow notifications in your browser to receive new-order alerts.");
+      return;
+    }
+
+    let registration = await navigator.serviceWorker.getRegistration("/");
+    if (!registration) {
+      registration = await navigator.serviceWorker.register("../service-worker.js", { scope: "/" });
+    }
+    await navigator.serviceWorker.ready;
+
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+
+    const subscriptionJson = subscription.toJSON();
+    const { error: deleteError } = await db.from("admin_push_subscriptions")
+      .delete().eq("endpoint", subscription.endpoint);
+    if (deleteError) throw deleteError;
+
+    const { error: saveError } = await db.from("admin_push_subscriptions").insert({
+      user_id: owner.id,
+      endpoint: subscription.endpoint,
+      subscription: subscriptionJson
+    });
+    if (saveError) throw saveError;
+
+    $("enableAdminAlerts").textContent = "Push notifications enabled";
+    $("enableAdminAlerts").disabled = true;
+    message("globalMessage", "Admin background notifications are enabled on this device.");
+  } catch (error) {
+    console.error("Push subscription setup failed:", error);
+    message("globalMessage", "Could not enable background notifications: " + (error.message || error));
+  }
 }
 function addAdminNotification(title, detail) {
   adminNotifications.unshift({title,detail,time:new Date().toLocaleTimeString()});
