@@ -6,12 +6,52 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 let owner = null, products = [], currentImageUrl = "";
 let knownOrderIds = null, orderPollTimer = null, adminNotifications = [];
+let adminAudioContext = null;
+function playAdminAlarm() {
+  if (!adminAudioContext) return;
+  try {
+    const now = adminAudioContext.currentTime;
+    [0, 0.32].forEach(offset => {
+      const oscillator = adminAudioContext.createOscillator();
+      const gain = adminAudioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = 880;
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + offset + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.2);
+      oscillator.connect(gain);
+      gain.connect(adminAudioContext.destination);
+      oscillator.start(now + offset);
+      oscillator.stop(now + offset + 0.21);
+    });
+  } catch (error) { console.warn("Admin alarm unavailable:", error); }
+}
+function enableAdminAlerts() {
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().then(permission => {
+      message("globalMessage", permission === "granted" ? "Browser notifications enabled." : "Browser notifications were not allowed. Keep this dashboard open for sound alerts.");
+    });
+  }
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (AudioContextClass) {
+    adminAudioContext = adminAudioContext || new AudioContextClass();
+    if (adminAudioContext.state === "suspended") adminAudioContext.resume();
+    playAdminAlarm();
+  }
+  $("enableAdminAlerts").textContent = "Alerts enabled";
+  $("enableAdminAlerts").disabled = true;
+}
 function addAdminNotification(title, detail) {
   adminNotifications.unshift({title,detail,time:new Date().toLocaleTimeString()});
   adminNotifications = adminNotifications.slice(0,15);
   $("adminNotificationCount").textContent = adminNotifications.length;
   $("adminNotificationCount").hidden = false;
   $("adminNotificationList").innerHTML = adminNotifications.map(n => `<div class="notification-item"><strong>${safe(n.title)}</strong><small>${safe(n.detail)} · ${safe(n.time)}</small></div>`).join("");
+  playAdminAlarm();
+  if ("Notification" in window && Notification.permission === "granted") {
+    const notice = new Notification(title, {body:detail, icon:"../favicon.ico", tag:"mr-cake-new-order"});
+    notice.onclick = () => { window.focus(); $("ordersView").hidden = false; document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === "ordersView")); notice.close(); };
+  }
 }
 $("adminNotificationBell").onclick = () => {
   $("adminNotificationPanel").hidden = !$("adminNotificationPanel").hidden;
@@ -34,8 +74,9 @@ async function verifyOwner() {
   owner = user;
   $("loginView").hidden = true; $("dashboard").hidden = false; $("logout").hidden = false;
   $("adminNotificationBell").hidden = false;
+  $("enableAdminAlerts").hidden = false;
   await Promise.all([loadProducts(), loadOrders(), loadSettings()]);
-  if (!orderPollTimer) orderPollTimer = setInterval(loadOrders, 30000);
+  if (!orderPollTimer) orderPollTimer = setInterval(loadOrders, 15000);
   return true;
 }
 
