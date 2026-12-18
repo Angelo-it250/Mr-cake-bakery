@@ -7,3 +7,7 @@
 .order-line{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-top:1px solid #eee3dc;font-size:12px}
 .no-order-lines{font-size:12px;color:var(--muted);margin:6px 0 0}
 @media(max-width:650px){.order-card{flex-direction:column}.order-lines{width:100%}}
+
+/* Admin in-site notifications */
+.admin-notification-wrap{margin-left:auto;margin-right:12px}
+.admin-notification-wrap .notification-panel{right:0}
