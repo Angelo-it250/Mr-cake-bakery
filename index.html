@@ -7,12 +7,27 @@
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#"><img src="mr-cake-logo.webp" alt="Mr Cake Bakery Logo" class="logo">Mr Cake Bakery<small>Freshly baked with love</small></span></a>
-<nav><a href="#menu">Menu</a><a href="#about">About</a><button class="admin-link" id="adminOpen">Admin</button><button class="cart-btn" id="cartOpen">Cart <b id="cartCount">0</b></button></nav></header>
+<nav><a href="#menu">Menu</a><a href="#track-order">Track Order</a><a href="#about">About</a><button class="admin-link" id="adminOpen">Admin</button><button class="cart-btn" id="cartOpen">Cart <b id="cartCount">0</b></button></nav></header>
 <section class="hero"><div class="hero-copy"><p class="eyebrow">A LITTLE JOY IN EVERY BITE</p><h1>Make every moment<br><em>a little sweeter.</em></h1><p>Beautiful cakes and delicious snacks, freshly prepared for your special moments.</p><a class="primary" href="#menu">Explore our menu</a></div><div class="hero-art"><div class="hero-photo"></div><span class="stamp">BAKED<br>WITH LOVE ♥</span></div></section>
 <main>
 <section class="intro" id="menu"><p class="eyebrow">MADE FRESH FOR YOU</p><h2>Our delicious menu</h2><p>Choose your favourite treats and add them to your order.</p></section>
 <div class="toolbar"><div class="filters" id="filters"></div><input id="search" type="search" placeholder="Search cakes & snacks…"></div>
 <section class="products" id="products"></section>
+<section class="tracking" id="track-order">
+  <div class="tracking-copy">
+    <p class="eyebrow">YOUR ORDER, YOUR PEACE OF MIND</p>
+    <h2>Track your order</h2>
+    <p>Enter the Order ID and phone number you used at checkout to see the latest update.</p>
+  </div>
+  <form id="trackOrderForm" class="tracking-form">
+    <label for="trackOrderId">Order ID</label>
+    <input id="trackOrderId" required placeholder="Paste your Order ID">
+    <label for="trackPhone">Phone number used at checkout</label>
+    <input id="trackPhone" type="tel" required placeholder="e.g. 078…">
+    <button class="primary full" id="trackOrderButton" type="submit">Track my order</button>
+    <p class="hint" id="trackOrderResult" role="status" aria-live="polite">Your order status will appear here.</p>
+  </form>
+</section>
 <section class="about" id="about"><div><p class="eyebrow">OUR PROMISE</p><h2>Good moments start<br>with something sweet.</h2><p>From birthday celebrations to everyday cravings, Mr Cake Bakery makes treats with care. Contact us to discuss custom cake designs and special orders.</p></div><div class="about-note">🎂 <strong>Made for your moments</strong><span>Birthdays · Weddings · Everyday treats</span></div></section>
 </main>
 <footer>© <span id="year"></span> Mr Cake Bakery · Freshly baked with love</footer>
