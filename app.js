@@ -189,6 +189,51 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.query
 $("saveSettings").onclick=()=>{wa=$("waNumber").value.replace(/\D/g,"");localStorage.setItem("mcb_whatsapp",wa);alert("Settings saved.")};
 $("logoutBtn").onclick=()=>{$("adminPanel").hidden=true;$("adminLogin").hidden=false;$("adminPin").value=""};
 $("resetMenu").onclick=()=>{if(confirm("Restore the original sample products?")){products=sample;save();renderAdmin();renderProducts()}};
+
+$("trackOrderForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const orderId = $("trackOrderId").value.trim();
+  const phone = $("trackPhone").value.trim();
+  const button = $("trackOrderButton");
+  const result = $("trackOrderResult");
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = "Checking order...";
+  result.textContent = "Looking up your order...";
+  result.className = "hint";
+
+  try {
+    const { data, error } = await db.functions.invoke("track-order", {
+      body: { order_id: orderId, phone: phone }
+    });
+    if (error) throw error;
+    if (!data || data.success !== true) {
+      throw new Error(data?.error || "We could not find that order.");
+    }
+
+    const labels = {
+      pending: "Pending",
+      confirmed: "Confirmed",
+      preparing: "Preparing",
+      ready: "Ready for pickup / delivery",
+      delivered: "Delivered",
+      cancelled: "Cancelled"
+    };
+    const status = String(data.status || "pending").toLowerCase();
+    const displayStatus = labels[status] || status;
+    result.textContent = "Order found — current status: " + displayStatus +
+      (data.created_at ? " · Placed: " + new Date(data.created_at).toLocaleString() : "");
+    result.className = "tracking-result success";
+  } catch (error) {
+    console.error("Order tracking error:", error);
+    result.textContent = error.message || "Unable to track this order. Please check your details and try again.";
+    result.className = "tracking-result error";
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+});
+
 $("year").textContent=new Date().getFullYear();
 renderFilters();
 loadProducts();
