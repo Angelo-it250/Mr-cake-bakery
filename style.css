@@ -44,3 +44,11 @@
 .notification-item strong,.notification-item small{display:block}
 .notification-item small{color:#89766e;margin-top:3px;line-height:1.4}
 @media(max-width:650px){.notification-panel{right:-45px}}
+
+
+/* Custom cake request fields in the customer cart */
+.custom-cake-box{margin:20px 0;padding:17px;background:#f4e7df;border:1px solid #ead3c5;border-radius:9px}
+.custom-cake-box h3{margin:0 0 5px;color:#6b2d25;font:700 19px 'Playfair Display',serif}
+.custom-cake-box>p{margin:4px 0 12px}
+.custom-cake-box label{margin:10px 0}
+.custom-cake-box textarea{min-height:64px}
