@@ -129,7 +129,7 @@ async function verifyOwner() {
   $("loginView").hidden = true; $("dashboard").hidden = false; $("logout").hidden = false;
   $("adminNotificationBell").hidden = false;
   $("enableAdminAlerts").hidden = false;
-  await Promise.all([loadProducts(), loadOrders(), loadSettings()]);
+  await Promise.all([loadProducts(), loadOrders(), loadReviews(), loadSettings()]);
   if (!orderPollTimer) orderPollTimer = setInterval(loadOrders, 15000);
   return true;
 }
@@ -305,6 +305,67 @@ $("refreshOrders").onclick = async () => {
     button.textContent = originalText;
   }
 };
+async function loadReviews() {
+  const list = $("reviewsList");
+  if (!list) return;
+  const { data, error } = await db.from("customer_reviews")
+    .select("id, customer_name, rating, comment, approved, created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) {
+    list.innerHTML = '<p>Could not load reviews: ' + safe(error.message) + '</p>';
+    return;
+  }
+  if (!data || !data.length) {
+    list.innerHTML = "<p>No customer reviews have been submitted yet.</p>";
+    return;
+  }
+  list.innerHTML = data.map(review => `
+    <article class="item review-admin-card">
+      <div class="order-info">
+        <strong>${safe(review.customer_name)} · <span class="review-stars">${"★".repeat(Number(review.rating))}${"☆".repeat(5 - Number(review.rating))}</span></strong>
+        <p>${safe(review.comment)}</p>
+        <small>${new Date(review.created_at).toLocaleString()} · ${review.approved ? "Approved — public" : "Waiting for approval"}</small>
+      </div>
+      <div class="item-actions">
+        <button data-toggle-review="${safe(review.id)}" data-approved="${review.approved ? "true" : "false"}">${review.approved ? "Hide" : "Approve"}</button>
+        <button class="danger" data-delete-review="${safe(review.id)}">Delete</button>
+      </div>
+    </article>
+  `).join("");
+
+  document.querySelectorAll("[data-toggle-review]").forEach(button => {
+    button.onclick = async () => {
+      button.disabled = true;
+      const approved = button.dataset.approved !== "true";
+      const { error } = await db.from("customer_reviews")
+        .update({ approved }).eq("id", button.dataset.toggleReview);
+      if (error) {
+        message("globalMessage", "Could not update review: " + error.message);
+        button.disabled = false;
+        return;
+      }
+      message("globalMessage", approved ? "Review approved and published." : "Review hidden from the customer website.");
+      await loadReviews();
+    };
+  });
+  document.querySelectorAll("[data-delete-review]").forEach(button => {
+    button.onclick = async () => {
+      if (!confirm("Delete this customer review permanently?")) return;
+      button.disabled = true;
+      const { error } = await db.from("customer_reviews").delete().eq("id", button.dataset.deleteReview);
+      if (error) {
+        message("globalMessage", "Could not delete review: " + error.message);
+        button.disabled = false;
+        return;
+      }
+      message("globalMessage", "Review deleted.");
+      await loadReviews();
+    };
+  });
+}
+$("refreshReviews").onclick = loadReviews;
+
 async function loadSettings() {
   const { data, error } = await db.from("bakery_settings").select("*").eq("id", 1).maybeSingle();
   if (error) { message("globalMessage", "Settings: " + error.message); return; }
@@ -318,7 +379,7 @@ $("settingsForm").addEventListener("submit", async e => {
 });
 document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("active", x === b));
-  ["productsView","ordersView","settingsView"].forEach(id => $(id).hidden = id !== b.dataset.view);
+  ["productsView","ordersView","reviewsView","settingsView"].forEach(id => $(id).hidden = id !== b.dataset.view);
 });
 db.auth.onAuthStateChange((_event, session) => { if (!session && owner) { owner = null; $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; $("adminNotificationBell").hidden = true; if (orderPollTimer) { clearInterval(orderPollTimer); orderPollTimer = null; } } });
 verifyOwner();
