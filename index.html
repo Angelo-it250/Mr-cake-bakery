@@ -15,7 +15,7 @@
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#"><img src="mr-cake-logo.webp" alt="Mr Cake Bakery Logo" class="logo">Mr Cake Bakery<small>Freshly baked with love</small></span></a>
-<nav><a href="#menu">Menu</a><a href="#track-order">Track Order</a><a href="#about">About</a><button class="cart-btn" id="cartOpen">Cart <b id="cartCount">0</b></button></nav>
+<nav><a href="#menu">Menu</a><a href="#track-order">Track Order</a><a href="#reviews">Reviews</a><a href="#about">About</a><button class="cart-btn" id="cartOpen">Cart <b id="cartCount">0</b></button></nav>
 
 </header>
 <section class="hero"><div class="hero-copy"><p class="eyebrow">A LITTLE JOY IN EVERY BITE</p><h1>Make every moment<br><em>a little sweeter.</em></h1><p>Beautiful cakes and delicious snacks, freshly prepared for your special moments.</p><a class="primary" href="#menu">Explore our menu</a></div><div class="hero-art"><div class="hero-photo"></div><span class="stamp">BAKED<br>WITH LOVE ♥</span></div></section>
@@ -39,6 +39,31 @@
     <button class="secondary full" id="enableCustomerNotifications" type="button" hidden>Enable order notifications</button>
     <p class="hint" id="customerNotificationResult" role="status" aria-live="polite"></p>
   </form>
+</section>
+<section class="reviews-section" id="reviews">
+  <div class="reviews-heading">
+    <p class="eyebrow">SHARE YOUR EXPERIENCE</p>
+    <h2>Customer reviews</h2>
+    <p>Have you received your order? Tell us what you think.</p>
+  </div>
+  <form id="reviewForm" class="review-form">
+    <label for="reviewPhone">Phone number used when ordering</label>
+    <input id="reviewPhone" type="tel" required placeholder="e.g. 078…">
+    <label for="reviewRating">Your rating</label>
+    <select id="reviewRating" required>
+      <option value="">Choose a rating</option>
+      <option value="5">★★★★★ — Excellent</option>
+      <option value="4">★★★★ — Very good</option>
+      <option value="3">★★★ — Good</option>
+      <option value="2">★★ — Fair</option>
+      <option value="1">★ — Poor</option>
+    </select>
+    <label for="reviewComment">Your comment</label>
+    <textarea id="reviewComment" required minlength="3" maxlength="1000" placeholder="Share your experience with us…"></textarea>
+    <button class="primary full" id="submitReviewButton" type="submit">Submit review</button>
+    <p class="hint" id="reviewMessage" role="status" aria-live="polite"></p>
+  </form>
+  <div class="approved-reviews" id="approvedReviews"><p>Loading customer reviews…</p></div>
 </section>
 <section class="about" id="about"><div><p class="eyebrow">OUR PROMISE</p><h2>Good moments start<br>with something sweet.</h2><p>From birthday celebrations to everyday cravings, Mr Cake Bakery makes treats with care. Contact us to discuss custom cake designs and special orders.</p></div><div class="about-note">🎂 <strong>Made for your moments</strong><span>Birthdays · Weddings · Everyday treats</span></div></section>
 </main>
