@@ -222,7 +222,7 @@ async function loadOrders() {
     return `<article class="item order-card">
       <div class="order-info">
         <strong>${safe(o.customer_name)} · ${money(o.total_amount)}</strong>
-        <small>${safe(o.phone)} · ${safe(o.email || "")}<br>${safe(o.delivery_address || o.notes || "")}<br>${new Date(o.created_at).toLocaleString()}</small>
+        <small>${safe(o.phone)} · ${safe(o.email || "")}${o.delivery_address ? `<br>Delivery: ${safe(o.delivery_address)}` : ""}${o.notes ? `<br>Notes / custom cake details: ${safe(o.notes)}` : ""}<br>${new Date(o.created_at).toLocaleString()}</small>
         <div class="order-lines"><strong>Products ordered (${lines.length})</strong>${linesHtml}</div>
       </div>
       <div class="item-actions">
