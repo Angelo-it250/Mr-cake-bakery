@@ -41,6 +41,17 @@
 <section class="about" id="about"><div><p class="eyebrow">OUR PROMISE</p><h2>Good moments start<br>with something sweet.</h2><p>From birthday celebrations to everyday cravings, Mr Cake Bakery makes treats with care. Contact us to discuss custom cake designs and special orders.</p></div><div class="about-note">🎂 <strong>Made for your moments</strong><span>Birthdays · Weddings · Everyday treats</span></div></section>
 </main>
 <footer>© <span id="year"></span> Mr Cake Bakery · Freshly baked with love</footer>
-<div class="overlay" id="cartModal"><div class="modal"><button class="close" data-close="cartModal">×</button><h2>Your order</h2><div id="cartItems"></div><div class="total" id="cartTotal">Total: 0 RWF</div><label>Your name<input id="customerName" placeholder="Your name"></label><label>Phone number<input id="customerPhone" placeholder="07…"></label><label>Pickup / delivery details<textarea id="orderNotes" placeholder="Date, location and any special instructions"></textarea></label><button class="primary full" id="checkout">Send Order</button><p class="hint">Your order will be sent to Mr Cake Bakery and will appear in our Admin dashboard.</p></div></div>
+<div class="overlay" id="cartModal"><div class="modal"><button class="close" data-close="cartModal">×</button><h2>Your order</h2><div id="cartItems"></div><div class="total" id="cartTotal">Total: 0 RWF</div><label>Your name<input id="customerName" placeholder="Your name"></label><label>Phone number<input id="customerPhone" placeholder="07…"></label><div class="custom-cake-box">
+  <h3>Custom cake details (optional)</h3>
+  <p class="hint">If you are ordering a custom cake, tell us how you would like it.</p>
+  <label>Occasion<select id="cakeOccasion"><option value="">Select occasion</option><option>Birthday</option><option>Wedding</option><option>Anniversary</option><option>Graduation</option><option>Other</option></select></label>
+  <label>Cake size<input id="cakeSize" placeholder="e.g. 1 kg, 2 kg, 8 inch"></label>
+  <label>Flavour<select id="cakeFlavor"><option value="">Select flavour</option><option>Chocolate</option><option>Vanilla</option><option>Red velvet</option><option>Marble</option><option>Other / please discuss</option></select></label>
+  <label>Colour and design<textarea id="cakeDesign" placeholder="Describe the colours, decoration or design you want"></textarea></label>
+  <label>Words to write on the cake<input id="cakeMessage" placeholder="e.g. Happy Birthday Alice"></label>
+  <label>Required date<input id="cakeDate" type="date"></label>
+  <label>Required time<input id="cakeTime" type="time"></label>
+</div>
+<label>Other pickup / delivery details<textarea id="orderNotes" placeholder="Location and any other special instructions"></textarea></label><button class="primary full" id="checkout">Send Order</button><p class="hint">Your order will be sent to Mr Cake Bakery and will appear in our Admin dashboard.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
