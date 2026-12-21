@@ -123,7 +123,20 @@ $("checkout").onclick = async () => {
 
   const name = $("customerName").value.trim();
   const phone = $("customerPhone").value.trim();
-  const notes = $("orderNotes").value.trim();
+  const extraDetails = [
+    ["Occasion", $("cakeOccasion").value],
+    ["Cake size", $("cakeSize").value.trim()],
+    ["Cake flavour", $("cakeFlavor").value],
+    ["Colour / design", $("cakeDesign").value.trim()],
+    ["Words on cake", $("cakeMessage").value.trim()],
+    ["Required date", $("cakeDate").value],
+    ["Required time", $("cakeTime").value]
+  ].filter(([, value]) => value);
+  const otherNotes = $("orderNotes").value.trim();
+  const notes = [
+    ...extraDetails.map(([label, value]) => label + ": " + value),
+    otherNotes ? "Other details: " + otherNotes : ""
+  ].filter(Boolean).join("\n");
 
   if (!name || !phone) {
     return alert("Please enter your name and phone number.");
@@ -160,6 +173,7 @@ $("checkout").onclick = async () => {
     $("customerName").value = "";
     $("customerPhone").value = "";
     $("orderNotes").value = "";
+    ["cakeOccasion", "cakeSize", "cakeFlavor", "cakeDesign", "cakeMessage", "cakeDate", "cakeTime"].forEach(id => { $(id).value = ""; });
 
     alert("Your order was received successfully! Order ID: " + data.order_id + ".");
   } catch (error) {
