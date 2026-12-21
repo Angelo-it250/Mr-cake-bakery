@@ -329,9 +329,80 @@ $("enableCustomerNotifications").addEventListener("click", async () => {
   }
 });
 
+
+async function loadApprovedReviews() {
+  const container = $("approvedReviews");
+  const { data, error } = await db
+    .from("customer_reviews")
+    .select("id, customer_name, rating, comment, created_at")
+    .eq("approved", true)
+    .order("created_at", { ascending: false })
+    .limit(12);
+
+  if (error) {
+    console.error("Reviews loading error:", error.message);
+    container.innerHTML = "<p>Customer reviews are temporarily unavailable.</p>";
+    return;
+  }
+
+  if (!data || !data.length) {
+    container.innerHTML = "<p>Be the first to share your experience with Mr Cake Bakery.</p>";
+    return;
+  }
+
+  container.innerHTML = data.map(review => `
+    <article class="review-card">
+      <div class="review-stars" aria-label="${Number(review.rating)} out of 5 stars">${"★".repeat(Number(review.rating))}${"☆".repeat(5 - Number(review.rating))}</div>
+      <p>${esc(review.comment)}</p>
+      <small>${esc(review.customer_name)} · ${new Date(review.created_at).toLocaleDateString()}</small>
+    </article>
+  `).join("");
+}
+
+$("reviewForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("submitReviewButton");
+  const message = $("reviewMessage");
+  const originalText = button.textContent;
+  const phone = $("reviewPhone").value.trim();
+  const rating = Number($("reviewRating").value);
+  const comment = $("reviewComment").value.trim();
+
+  button.disabled = true;
+  button.textContent = "Submitting…";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db.rpc("submit_customer_review_by_phone", {
+      p_phone: phone,
+      p_rating: rating,
+      p_comment: comment
+    });
+    if (error) throw error;
+    if (!data) throw new Error("Your review could not be submitted. Please try again.");
+
+    message.textContent = "Thank you! Your review has been submitted and is waiting for approval.";
+    $("reviewForm").reset();
+  } catch (error) {
+    console.error("Review submission error:", error);
+    const raw = String(error.message || "");
+    if (raw.includes("No eligible delivered order")) {
+      message.textContent = "We could not find an eligible delivered order for this phone number. Please check the number you used when ordering.";
+    } else if (raw.includes("already reviewed")) {
+      message.textContent = "A review has already been submitted for your latest eligible delivered order.";
+    } else {
+      message.textContent = raw || "Unable to submit your review. Please try again.";
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+});
+
 $("year").textContent=new Date().getFullYear();
 renderFilters();
 loadProducts();
+loadApprovedReviews();
 renderCart();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));
 image:"wedding-cake-photo.webp"
