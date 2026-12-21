@@ -4,6 +4,8 @@ const SUPABASE_KEY = "sb_publishable_Jwu2uKSJJFbXhRc1ZFJiRQ_QEoh44Bk";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const CUSTOMER_VAPID_PUBLIC_KEY = "BIcmf39HqIIAkXOaK729R0z3hR9qk4M_2t7cDkFOwEOHRLlzOfBJ64lszaElzu-OSLK-shs3tBUVN-AHXZTmTqs";
+
 let products = [];
 let cart = [];
 let category = "All";
@@ -191,6 +193,10 @@ $("trackOrderForm").addEventListener("submit", async (event) => {
   const phone = $("trackPhone").value.trim();
   const button = $("trackOrderButton");
   const result = $("trackOrderResult");
+  const notifyButton = $("enableCustomerNotifications");
+  const notifyResult = $("customerNotificationResult");
+  notifyButton.hidden = true;
+  notifyResult.textContent = "";
   const originalText = button.textContent;
   button.disabled = true;
   button.textContent = "Checking order...";
@@ -219,6 +225,9 @@ $("trackOrderForm").addEventListener("submit", async (event) => {
       ? new Date(data.created_at).toLocaleString()
       : "";
     result.className = "tracking-result success";
+    notifyButton.hidden = false;
+    notifyButton.dataset.orderId = orderId;
+    notifyButton.dataset.phone = phone;
 
     if (status === "cancelled") {
       result.innerHTML = `
@@ -249,9 +258,74 @@ $("trackOrderForm").addEventListener("submit", async (event) => {
     console.error("Order tracking error:", error);
     result.textContent = error.message || "Unable to track this order. Please check your details and try again.";
     result.className = "tracking-result error";
+    notifyButton.hidden = true;
   } finally {
     button.disabled = false;
     button.textContent = originalText;
+  }
+});
+
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+}
+
+$("enableCustomerNotifications").addEventListener("click", async () => {
+  const button = $("enableCustomerNotifications");
+  const message = $("customerNotificationResult");
+  const orderId = button.dataset.orderId;
+  const phone = button.dataset.phone;
+  const originalText = button.textContent;
+
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    message.textContent = "This browser does not support push notifications. Please try Chrome or another supported browser.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Enabling notifications...";
+  message.textContent = "";
+
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      throw new Error("Please allow notifications in your browser settings, then try again.");
+    }
+
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(CUSTOMER_VAPID_PUBLIC_KEY)
+      });
+    }
+
+    const { data, error } = await db.functions.invoke("subscribe-customer-push", {
+      body: {
+        order_id: orderId,
+        phone: phone,
+        subscription: subscription.toJSON()
+      }
+    });
+
+    if (error) throw error;
+    if (!data || data.success !== true) {
+      throw new Error(data?.error || "Could not save this device for notifications.");
+    }
+
+    message.textContent = "Notifications enabled on this device for this order.";
+    button.textContent = "Notifications enabled";
+  } catch (error) {
+    console.error("Customer notification setup error:", error);
+    message.textContent = error.message || "Could not enable notifications. Please try again.";
+    button.textContent = originalText;
+  } finally {
+    button.disabled = false;
   }
 });
 
