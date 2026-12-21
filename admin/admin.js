@@ -130,6 +130,7 @@ async function verifyOwner() {
   $("adminNotificationBell").hidden = false;
   $("enableAdminAlerts").hidden = false;
   await Promise.all([loadProducts(), loadOrders(), loadReviews(), loadSettings()]);
+  await loadOffers();
   if (!orderPollTimer) orderPollTimer = setInterval(loadOrders, 15000);
   return true;
 }
@@ -365,7 +366,134 @@ async function loadReviews() {
   });
 }
 $("refreshReviews").onclick = loadReviews;
+$("refreshOffers").onclick = loadOffers;
 
+function localDateTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60000).toISOString().slice(0,16);
+}
+function populateOfferProducts(selectedId="") {
+  const select = $("offerProduct");
+  if (!select) return;
+  select.innerHTML = '<option value="">No specific product</option>' + products.map(p =>
+    '<option value="' + safe(p.id) + '">' + safe(p.name) + '</option>'
+  ).join("");
+  select.value = selectedId || "";
+}
+function updateOfferTypeFields() {
+  const isDiscount = $("offerType").value === "discount";
+  $("discountTypeField").hidden = !isDiscount;
+  $("discountValueField").hidden = !isDiscount;
+}
+$("offerType").addEventListener("change", updateOfferTypeFields);
+$("newOffer").onclick = () => {
+  $("offerForm").reset();
+  $("offerId").value = "";
+  $("offerActive").checked = true;
+  $("offerDiscountValue").value = "0";
+  populateOfferProducts();
+  const now = new Date();
+  const later = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  $("offerStartsAt").value = localDateTime(now);
+  $("offerEndsAt").value = localDateTime(later);
+  updateOfferTypeFields();
+  $("offerForm").hidden = false;
+  $("offerForm").scrollIntoView({behavior:"smooth",block:"start"});
+};
+$("cancelOffer").onclick = () => { $("offerForm").hidden = true; };
+async function loadOffers() {
+  const list = $("offersList");
+  if (!list) return;
+  populateOfferProducts($("offerProduct").value);
+  list.innerHTML = "<p>Loading offers…</p>";
+  const {data,error} = await db.from("special_offers")
+    .select("*, products(name)")
+    .order("created_at",{ascending:false});
+  if (error) {
+    list.innerHTML = '<p>Could not load offers: ' + safe(error.message) + '</p>';
+    return;
+  }
+  if (!data || !data.length) {
+    list.innerHTML = "<p>No special offers yet. Select Add offer to create one.</p>";
+    return;
+  }
+  const now = Date.now();
+  list.innerHTML = data.map(offer => {
+    const activeNow = offer.is_active && new Date(offer.starts_at).getTime() <= now && new Date(offer.ends_at).getTime() > now;
+    const typeLabel = offer.offer_type === "weekly_product" ? "Product of the Week" : offer.offer_type === "discount" ? "Discount" : "Promotion";
+    const discount = offer.offer_type === "discount" ? " · " + (offer.discount_type === "percent" ? Number(offer.discount_value) + "%" : money(offer.discount_value)) + " off" : "";
+    return '<article class="item offer-admin-card"><div class="order-info"><strong>' + safe(offer.title) + '</strong><small>' + safe(typeLabel) + discount + ' · ' + safe(offer.products?.name || "All products") + '<br>' + new Date(offer.starts_at).toLocaleString() + ' – ' + new Date(offer.ends_at).toLocaleString() + '<br>' + (activeNow ? "Currently visible to customers" : offer.is_active ? "Scheduled or expired" : "Inactive") + '</small>' + (offer.description ? '<p>' + safe(offer.description) + '</p>' : '') + '</div><div class="item-actions"><span class="pill">' + (activeNow ? "Live" : offer.is_active ? "Scheduled / expired" : "Inactive") + '</span><button data-edit-offer="' + safe(offer.id) + '">Edit</button><button data-toggle-offer="' + safe(offer.id) + '" data-active="' + String(offer.is_active) + '">' + (offer.is_active ? "Deactivate" : "Activate") + '</button><button class="danger" data-delete-offer="' + safe(offer.id) + '">Delete</button></div></article>';
+  }).join("");
+  document.querySelectorAll("[data-edit-offer]").forEach(button => button.onclick = () => {
+    const offer = data.find(row => row.id === button.dataset.editOffer);
+    if (!offer) return;
+    $("offerId").value = offer.id;
+    $("offerTitle").value = offer.title || "";
+    $("offerDescription").value = offer.description || "";
+    $("offerType").value = offer.offer_type;
+    $("offerDiscountType").value = offer.discount_type || "percent";
+    $("offerDiscountValue").value = offer.discount_value || 0;
+    $("offerStartsAt").value = localDateTime(offer.starts_at);
+    $("offerEndsAt").value = localDateTime(offer.ends_at);
+    $("offerActive").checked = offer.is_active;
+    populateOfferProducts(offer.product_id);
+    updateOfferTypeFields();
+    $("offerForm").hidden = false;
+    $("offerForm").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  document.querySelectorAll("[data-toggle-offer]").forEach(button => button.onclick = async () => {
+    button.disabled = true;
+    const {error} = await db.from("special_offers").update({is_active:button.dataset.active !== "true"}).eq("id",button.dataset.toggleOffer);
+    button.disabled = false;
+    if (error) { message("globalMessage","Offer update failed: " + error.message); return; }
+    message("globalMessage","Offer status updated.");
+    await loadOffers();
+  });
+  document.querySelectorAll("[data-delete-offer]").forEach(button => button.onclick = async () => {
+    if (!confirm("Delete this special offer?")) return;
+    button.disabled = true;
+    const {error} = await db.from("special_offers").delete().eq("id",button.dataset.deleteOffer);
+    if (error) { button.disabled=false; message("globalMessage","Could not delete offer: "+error.message); return; }
+    message("globalMessage","Offer deleted.");
+    await loadOffers();
+  });
+}
+$("offerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  message("offerMessage","Saving offer…");
+  const startsAt = new Date($("offerStartsAt").value);
+  const endsAt = new Date($("offerEndsAt").value);
+  if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) || endsAt <= startsAt) {
+    message("offerMessage","Please choose a valid end date later than the start date.");
+    return;
+  }
+  const type = $("offerType").value;
+  const discountType = type === "discount" ? $("offerDiscountType").value : null;
+  const discountValue = type === "discount" ? Number($("offerDiscountValue").value) : 0;
+  if (type === "discount" && (!Number.isFinite(discountValue) || discountValue < 0 || (discountType === "percent" && discountValue > 100))) {
+    message("offerMessage","Enter a valid discount. Percentage must be 100 or less.");
+    return;
+  }
+  const row = {
+    title:$("offerTitle").value.trim(),
+    description:$("offerDescription").value.trim() || null,
+    product_id:$("offerProduct").value || null,
+    offer_type:type,
+    discount_type:discountType,
+    discount_value:discountValue,
+    starts_at:startsAt.toISOString(),
+    ends_at:endsAt.toISOString(),
+    is_active:$("offerActive").checked
+  };
+  const id = $("offerId").value;
+  const result = id ? await db.from("special_offers").update(row).eq("id",id) : await db.from("special_offers").insert(row);
+  if (result.error) { message("offerMessage",result.error.message); return; }
+  message("offerMessage","Offer saved successfully.");
+  $("offerForm").hidden = true;
+  await loadOffers();
+});
 async function loadSettings() {
   const { data, error } = await db.from("bakery_settings").select("*").eq("id", 1).maybeSingle();
   if (error) { message("globalMessage", "Settings: " + error.message); return; }
@@ -379,7 +507,7 @@ $("settingsForm").addEventListener("submit", async e => {
 });
 document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("active", x === b));
-  ["productsView","ordersView","reviewsView","settingsView"].forEach(id => $(id).hidden = id !== b.dataset.view);
+  ["productsView","ordersView","reviewsView","offersView","settingsView"].forEach(id => $(id).hidden = id !== b.dataset.view);
 });
 db.auth.onAuthStateChange((_event, session) => { if (!session && owner) { owner = null; $("dashboard").hidden = true; $("loginView").hidden = false; $("logout").hidden = true; $("adminNotificationBell").hidden = true; if (orderPollTimer) { clearInterval(orderPollTimer); orderPollTimer = null; } } });
 verifyOwner();
