@@ -330,6 +330,31 @@ $("enableCustomerNotifications").addEventListener("click", async () => {
 });
 
 
+async function loadReviewStats() {
+  const container = $("reviewStats");
+  if (!container) return;
+
+  const { data, error } = await db
+    .from("customer_review_stats")
+    .select("average_rating, total_reviews")
+    .single();
+
+  if (error) {
+    console.error("Review statistics loading error:", error.message);
+    container.textContent = "Customer rating is temporarily unavailable.";
+    return;
+  }
+
+  const average = Number(data?.average_rating || 0);
+  const total = Number(data?.total_reviews || 0);
+  const roundedStars = Math.max(0, Math.min(5, Math.round(average)));
+  container.innerHTML = `
+    <strong>${average.toFixed(1)} / 5</strong>
+    <span class="review-stats-stars" aria-label="${average.toFixed(1)} out of 5 stars">${"★".repeat(roundedStars)}${"☆".repeat(5 - roundedStars)}</span>
+    <small>Based on ${total} approved ${total === 1 ? "review" : "reviews"}</small>
+  `;
+}
+
 async function loadApprovedReviews() {
   const container = $("approvedReviews");
   const { data, error } = await db
@@ -403,6 +428,7 @@ $("year").textContent=new Date().getFullYear();
 renderFilters();
 loadProducts();
 loadApprovedReviews();
+loadReviewStats();
 renderCart();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));
 image:"wedding-cake-photo.webp"
