@@ -52,3 +52,10 @@
 .custom-cake-box>p{margin:4px 0 12px}
 .custom-cake-box label{margin:10px 0}
 .custom-cake-box textarea{min-height:64px}
+
+
+/* Customer review average rating */
+.review-stats{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px auto 28px;padding:16px 20px;max-width:520px;background:#fff;border:1px solid #eaded5;border-radius:10px;color:var(--wine);text-align:center}
+.review-stats strong{font:700 25px 'Playfair Display',serif}
+.review-stats-stars{color:#d59b55;font-size:21px;letter-spacing:2px}
+.review-stats small{display:block;width:100%;color:var(--muted);font-size:12px}
