@@ -330,6 +330,42 @@ $("enableCustomerNotifications").addEventListener("click", async () => {
 });
 
 
+async function loadSpecialOffers() {
+  const container = $("specialOffers");
+  if (!container) return;
+  const {data,error} = await db.from("special_offers")
+    .select("id,title,description,offer_type,discount_type,discount_value,starts_at,ends_at,products(name,price,image_url)")
+    .eq("is_active",true)
+    .lte("starts_at",new Date().toISOString())
+    .gt("ends_at",new Date().toISOString())
+    .order("created_at",{ascending:false});
+  if (error) {
+    console.error("Special offers loading error:",error.message);
+    container.innerHTML = "<p>Special offers are temporarily unavailable.</p>";
+    return;
+  }
+  if (!data || !data.length) {
+    container.innerHTML = "<p>There are no active special offers right now. Please check again soon.</p>";
+    return;
+  }
+  container.innerHTML = data.map(offer => {
+    const typeLabel = offer.offer_type === "weekly_product" ? "Product of the Week" : offer.offer_type === "discount" ? "Special Discount" : "Promotion";
+    const discountLabel = offer.offer_type === "discount"
+      ? (offer.discount_type === "percent" ? Number(offer.discount_value) + "% OFF" : money(offer.discount_value) + " OFF")
+      : "";
+    const productName = offer.products?.name || "";
+    const image = offer.products?.image_url || "";
+    return '<article class="special-offer-card">' +
+      (image ? '<img src="' + esc(image) + '" alt="' + esc(productName || offer.title) + '" onerror="this.style.display=\'none\'">' : '<div class="special-offer-placeholder">🎂</div>') +
+      '<div class="special-offer-content"><span class="offer-type">' + esc(typeLabel) + '</span>' +
+      (discountLabel ? '<strong class="offer-discount">' + esc(discountLabel) + '</strong>' : '') +
+      '<h3>' + esc(offer.title) + '</h3>' +
+      (productName ? '<p class="offer-product">' + esc(productName) + '</p>' : '') +
+      (offer.description ? '<p>' + esc(offer.description) + '</p>' : '') +
+      '<small>Offer ends ' + new Date(offer.ends_at).toLocaleDateString() + '</small></div></article>';
+  }).join("");
+}
+
 async function loadReviewStats() {
   const container = $("reviewStats");
   if (!container) return;
@@ -427,6 +463,7 @@ $("reviewForm").addEventListener("submit", async event => {
 $("year").textContent=new Date().getFullYear();
 renderFilters();
 loadProducts();
+loadSpecialOffers();
 loadApprovedReviews();
 loadReviewStats();
 renderCart();
