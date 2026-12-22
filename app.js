@@ -27,6 +27,7 @@ async function loadAnnouncement() {
 /* Customer website language selector */
 const translations = {
   rw: {
+    "Customer Favorites":"Ibyakunzwe n’abakiriya","Best-selling treats, loved by our customers.":"Ibyo abakiriya bagura cyane kandi bakunda.","Best Seller":"Kigurwa cyane",
     "Menu":"Ibicuruzwa","Track Order":"Kurikirana ibyo watumije","About":"Abo turi bo","Special Offers":"Ibiciro byihariye","Customer Reviews":"Ibitekerezo by'abakiriya",
     "A LITTLE JOY IN EVERY BITE":"Ibyishimo muri buri kinyobwa n'iryo funguro","Make every moment":"Buri mwanya ube uwihariye","a little sweeter.":"urushijeho kuryoha.",
     "Beautiful cakes and delicious snacks, freshly prepared for your special moments.":"Dutegura gateaux nziza n'ibiribwa biryoshye ku bihe byihariye byawe.",
@@ -45,6 +46,7 @@ const translations = {
     "Chat on WhatsApp":"Twandikire kuri WhatsApp","All rights reserved.":"Uburenganzira bwose burabitswe."
   },
   fr: {
+    "Customer Favorites":"Les favoris des clients","Best-selling treats, loved by our customers.":"Les gourmandises les plus vendues et appréciées.","Best Seller":"Meilleure vente",
     "Menu":"Menu","Track Order":"Suivre ma commande","About":"À propos","Special Offers":"Offres spéciales","Customer Reviews":"Avis clients",
     "A LITTLE JOY IN EVERY BITE":"UN PEU DE JOIE À CHAQUE BOUCHÉE","Make every moment":"Rendez chaque instant","a little sweeter.":"un peu plus doux.",
     "Beautiful cakes and delicious snacks, freshly prepared for your special moments.":"De beaux gâteaux et de délicieux snacks, préparés pour vos moments spéciaux.",
@@ -229,6 +231,47 @@ function renderProducts() {
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
 }
 
+async function loadCustomerFavorites() {
+  const section = $("customerFavoritesSection");
+  const container = $("customerFavorites");
+  if (!section || !container) return;
+
+  const { data, error } = await db
+    .from("customer_favorites")
+    .select("product_id, product_name, category, price, description, image_url, image_urls, total_sold")
+    .order("total_sold", { ascending: false })
+    .limit(4);
+
+  if (error) {
+    console.warn("Customer Favorites could not be loaded:", error.message);
+    section.hidden = true;
+    return;
+  }
+
+  const favorites = data || [];
+  if (!favorites.length) {
+    section.hidden = true;
+    return;
+  }
+
+  section.hidden = false;
+  container.innerHTML = favorites.map(item => {
+    const image = item.image_url || "https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery";
+    const product = products.find(p => String(p.id) === String(item.product_id));
+    return '<article class="favorite-card">' +
+      '<img src="' + esc(image) + '" alt="' + esc(item.product_name) + '">' +
+      '<div class="favorite-info"><span class="favorite-tag">★ Best Seller</span>' +
+      '<h3>' + esc(item.product_name) + '</h3><small>' + esc(item.category || "") + '</small>' +
+      '<div class="favorite-bottom"><strong>' + money(item.price) + '</strong>' +
+      (product ? '<button class="add" data-add="' + esc(product.id) + '">+ Add</button>' : '') +
+      '</div></div></article>';
+  }).join("");
+
+  container.querySelectorAll("[data-add]").forEach(button => {
+    button.onclick = () => add(button.dataset.add);
+  });
+}
+
 async function loadProducts() {
   $("products").innerHTML = "<p>Loading products...</p>";
 
@@ -255,6 +298,7 @@ async function loadProducts() {
   }));
 
   renderProducts();
+  loadCustomerFavorites();
 }
 
 function add(id) {
