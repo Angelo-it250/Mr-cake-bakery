@@ -96,3 +96,13 @@
 .footer-bottom{max-width:1280px;margin:0 auto;border-top:1px solid #ffffff20;padding-top:18px;display:flex;justify-content:space-between;gap:15px;color:#bcaea7;font-size:12px}
 @media(max-width:850px){.footer-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.footer-brand{max-width:none}}
 @media(max-width:520px){.site-footer{padding:38px 22px 18px;margin-top:45px}.footer-top{grid-template-columns:1fr 1fr;gap:28px 18px}.footer-brand{grid-column:1/-1}.footer-logo{font-size:18px}.footer-column h3{font-size:14px}.footer-column a,.footer-column button{font-size:13px}.footer-bottom{flex-direction:column;gap:7px;font-size:11px}}
+
+
+/* Homepage product search */
+.hero-search{display:flex;align-items:center;gap:8px;width:min(100%,470px);margin:0 0 18px;padding:6px 7px 6px 15px;background:#fff;border:1px solid #ead8cc;border-radius:999px;box-shadow:0 8px 24px #6b2d2510}
+.hero-search>span{font-size:25px;line-height:1;color:#9b6a52}
+.hero-search input{min-width:0;flex:1;border:0;outline:0;box-shadow:none;background:transparent;padding:10px 4px;font-size:14px}
+.hero-search input:focus{outline:none;box-shadow:none}
+.hero-search button{border:0;border-radius:999px;background:var(--wine);color:#fff;padding:11px 19px;font-weight:700;cursor:pointer}
+.hero-search button:hover{background:#4e211c}
+@media(max-width:760px){.hero-search{width:100%;max-width:100%}.hero-search button{padding:10px 15px}}
