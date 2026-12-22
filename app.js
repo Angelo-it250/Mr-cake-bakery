@@ -234,8 +234,8 @@ function renderProducts() {
 const favoritesOpenButton = $("favoritesOpen");
 if (favoritesOpenButton) {
   favoritesOpenButton.addEventListener("click", () => {
-    const section = $("customerFavoritesSection");
-    if (section && !section.hidden) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("favoritesModal").classList.add("show");
+    loadCustomerFavorites();
   });
 }
 
@@ -255,6 +255,8 @@ async function loadCustomerFavorites() {
     section.hidden = true;
     const count = $("favoritesNavCount");
     if (count) count.textContent = "0";
+    const popup = $("favoritesPopupProducts");
+    if (popup) popup.innerHTML = "<p class=\"favorites-empty\">Customer Favorites are temporarily unavailable. Please try again.</p>";
     return;
   }
 
@@ -263,26 +265,33 @@ async function loadCustomerFavorites() {
     section.hidden = true;
     const count = $("favoritesNavCount");
     if (count) count.textContent = "0";
+    const popup = $("favoritesPopupProducts");
+    if (popup) popup.innerHTML = "<p class=\"favorites-empty\">Our best-selling treats will appear here as customers place orders.</p>";
     return;
   }
 
   section.hidden = false;
   const favoritesCount = $("favoritesNavCount");
   if (favoritesCount) favoritesCount.textContent = String(favorites.length);
-  container.innerHTML = favorites.map(item => {
+  const cardsHtml = favorites.map(item => {
     const image = item.image_url || "https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery";
     const product = products.find(p => String(p.id) === String(item.product_id));
     return '<article class="favorite-card">' +
       '<img src="' + esc(image) + '" alt="' + esc(item.product_name) + '">' +
-      '<div class="favorite-info"><span class="favorite-tag">★ Best Seller</span>' +
+      '<div class="favorite-info"><span class="favorite-tag">★ Best Seller · ' + Number(item.total_sold || 0) + ' sold</span>' +
       '<h3>' + esc(item.product_name) + '</h3><small>' + esc(item.category || "") + '</small>' +
       '<div class="favorite-bottom"><strong>' + money(item.price) + '</strong>' +
       (product ? '<button class="add" data-add="' + esc(product.id) + '">+ Add</button>' : '') +
       '</div></div></article>';
   }).join("");
+  container.innerHTML = cardsHtml;
+  const popup = $("favoritesPopupProducts");
+  if (popup) popup.innerHTML = cardsHtml;
 
-  container.querySelectorAll("[data-add]").forEach(button => {
-    button.onclick = () => add(button.dataset.add);
+  [container, $("favoritesPopupProducts")].filter(Boolean).forEach(target => {
+    target.querySelectorAll("[data-add]").forEach(button => {
+      button.onclick = () => add(button.dataset.add);
+    });
   });
 }
 
