@@ -14,9 +14,19 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#"><img src="mr-cake-logo.webp" alt="Mr Cake Bakery Logo" class="logo">Mr Cake Bakery<small>Freshly baked with love</small></span></a>
-<nav><a href="#menu">Menu</a><a href="#special-offers">Offers</a><a href="#track-order">Track Order</a><a href="#reviews">Reviews</a><a href="#about">About</a><button class="cart-btn" id="cartOpen">Cart <b id="cartCount">0</b></button></nav>
-
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Mr Cake Bakery home">
+    <img src="mr-cake-logo.webp" alt="Mr Cake Bakery Logo" class="logo">
+    <span class="brand-copy">Mr Cake Bakery<small>Freshly baked with love</small></span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="#menu">Menu</a>
+    <a href="#special-offers">Offers</a>
+    <a href="#track-order">Track Order</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#about">About</a>
+    <button class="cart-btn" id="cartOpen">Cart <b id="cartCount">0</b></button>
+  </nav>
 </header>
 <section class="hero"><div class="hero-copy"><p class="eyebrow">A LITTLE JOY IN EVERY BITE</p><h1>Make every moment<br><em>a little sweeter.</em></h1><p>Beautiful cakes and delicious snacks, freshly prepared for your special moments.</p><a class="primary" href="#menu">Explore our menu</a></div><div class="hero-art"><div class="hero-photo"></div><span class="stamp">BAKED<br>WITH LOVE ♥</span></div></section>
 <main>
@@ -72,8 +82,8 @@
 <section class="about" id="about"><div><p class="eyebrow">OUR PROMISE</p><h2>Good moments start<br>with something sweet.</h2><p>From birthday celebrations to everyday cravings, Mr Cake Bakery makes treats with care. Contact us to discuss custom cake designs and special orders.</p></div><div class="about-note">🎂 <strong>Made for your moments</strong><span>Birthdays · Weddings · Everyday treats</span></div></section>
 </main>
 <footer>© <span id="year"></span> Mr Cake Bakery · Freshly baked with love</footer>
-<div class="overlay" id="cartModal"><div class="modal"><button class="close" data-close="cartModal">×</button><h2>Your order</h2><div id="cartItems"></div><div class="total" id="cartTotal">Total: 0 RWF</div><label>Your name<input id="customerName" placeholder="Your name"></label><label>Phone number<input id="customerPhone" placeholder="07…"></label><section class="payment-instructions"><h3>Pay with MTN Mobile Money</h3><p>Send the exact order total to this number:</p><strong class="payment-number">0786634974</strong><p>After paying, enter the transaction ID below. Your payment will remain pending until the bakery verifies it.</p><label>MTN MoMo transaction ID<input id="paymentReference" required maxlength="80" placeholder="Enter transaction ID"></label></section><div class="custom-cake-box">
-  <h3>Custom cake details (optional)</h3>
+<div class="overlay" id="cartModal"><div class="modal"><button class="close" data-close="cartModal">×</button><h2>Your order</h2><div id="cartItems"></div><div class="total" id="cartTotal">Total: 0 RWF</div><label>Your name<input id="customerName" placeholder="Your name"></label><label>Phone number<input id="customerPhone" placeholder="07…"></label><section class="payment-instructions"><h3>Pay with MTN Mobile Money</h3><p>Send the exact order total to this number:</p><strong class="payment-number">0786634974</strong><p>After paying, enter the transaction ID below. Your payment will remain pending until the bakery verifies it.</p><label>MTN MoMo transaction ID<input id="paymentReference" required maxlength="80" placeholder="Enter transaction ID"></label></section><details class="custom-cake-box">
+  <summary>Custom cake details <span>(optional — open if needed)</span></summary>
   <p class="hint">If you are ordering a custom cake, tell us how you would like it.</p>
   <label>Occasion<select id="cakeOccasion"><option value="">Select occasion</option><option>Birthday</option><option>Wedding</option><option>Anniversary</option><option>Graduation</option><option>Other</option></select></label>
   <label>Cake size<input id="cakeSize" placeholder="e.g. 1 kg, 2 kg, 8 inch"></label>
@@ -82,7 +92,7 @@
   <label>Words to write on the cake<input id="cakeMessage" placeholder="e.g. Happy Birthday Alice"></label>
   <label>Required date<input id="cakeDate" type="date"></label>
   <label>Required time<input id="cakeTime" type="time"></label>
-</div>
+</details>
 <label>Other pickup / delivery details<textarea id="orderNotes" placeholder="Location and any other special instructions"></textarea></label><button class="primary full" id="checkout">Send Order</button><p class="hint">Click Send Order to place your order. We will review it and contact you shortly.</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
