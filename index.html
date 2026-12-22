@@ -21,16 +21,16 @@
   </a>
   <nav aria-label="Main navigation">
     <a href="#menu">Menu</a>
-    <a href="#special-offers">Offers</a>
+    <button class="offers-btn" id="offersOpen" type="button">Special Offers</button>
     <a href="#track-order">Track Order</a>
     <a href="#reviews">Reviews</a>
     <a href="#about">About</a>
+    <button class="offers-btn" id="offersOpen" type="button">Special Offers</button>
     <button class="cart-btn" id="cartOpen">Cart <b id="cartCount">0</b></button>
   </nav>
 </header>
 <section class="hero"><div class="hero-copy"><p class="eyebrow">A LITTLE JOY IN EVERY BITE</p><h1>Make every moment<br><em>a little sweeter.</em></h1><p>Beautiful cakes and delicious snacks, freshly prepared for your special moments.</p><a class="primary" href="#menu">Explore our menu</a></div><div class="hero-art"><div class="hero-photo"></div><span class="stamp">BAKED<br>WITH LOVE ♥</span></div></section>
 <main>
-<section class="special-offers-section" id="special-offers"><div class="intro"><p class="eyebrow">LIMITED-TIME TREATS</p><h2>Special Offers</h2><p>Discover our current promotions and weekly specials.</p></div><div id="specialOffers" class="special-offers-grid"><p>Loading special offers…</p></div></section>
 <section class="intro" id="menu"><p class="eyebrow">MADE FRESH FOR YOU</p><h2>Our delicious menu</h2><p>Choose your favourite treats and add them to your order.</p></section>
 <div class="toolbar"><div class="filters" id="filters"></div><input id="search" type="search" placeholder="Search cakes, snacks & soft drinks…"></div>
 <section class="products" id="products"></section>
@@ -82,6 +82,7 @@
 <section class="about" id="about"><div><p class="eyebrow">OUR PROMISE</p><h2>Good moments start<br>with something sweet.</h2><p>From birthday celebrations to everyday cravings, Mr Cake Bakery makes treats with care. Contact us to discuss custom cake designs and special orders.</p><div class="about-social"><a href="https://www.instagram.com/mr_cake_baker/" target="_blank" rel="noopener noreferrer" aria-label="Visit Mr Cake Bakery on Instagram"><svg class="instagram-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg></a></div></div><div class="about-note">🎂 <strong>Made for your moments</strong><span>Birthdays · Weddings · Everyday treats</span></div></section>
 </main>
 <footer>© <span id="year"></span> Mr Cake Bakery · Freshly baked with love</footer>
+<div class="overlay" id="offersModal"><div class="modal offers-modal"><button class="close" data-close="offersModal" aria-label="Close special offers">×</button><div class="intro offers-modal-heading"><p class="eyebrow">LIMITED-TIME TREATS</p><h2>Special Offers</h2><p>Discover our current promotions and weekly specials.</p></div><div id="specialOffers" class="special-offers-grid"><p>Loading special offers…</p></div></div></div>
 <div class="overlay" id="cartModal"><div class="modal"><button class="close" data-close="cartModal">×</button><h2>Your order</h2><div id="cartItems"></div><div class="total" id="cartTotal">Total: 0 RWF</div><label>Your name<input id="customerName" placeholder="Your name"></label><label>Phone number<input id="customerPhone" placeholder="07…"></label><section class="payment-instructions"><h3>Pay with MTN Mobile Money</h3><p>Send the exact order total to this number:</p><strong class="payment-number">0786634974</strong><p>After paying, enter the transaction ID below. Your payment will remain pending until the bakery verifies it.</p><label>MTN MoMo transaction ID<input id="paymentReference" required maxlength="80" placeholder="Enter transaction ID"></label></section><details class="custom-cake-box">
   <summary>Custom cake details <span>(optional — open if needed)</span></summary>
   <p class="hint">If you are ordering a custom cake, tell us how you would like it.</p>
