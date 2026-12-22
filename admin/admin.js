@@ -572,9 +572,18 @@ async function loadSettings() {
   if (error) { message("globalMessage", "Settings: " + error.message); return; }
   if (data) { $("bakeryName").value = data.bakery_name || "Mr Cake Bakery"; $("whatsapp").value = data.whatsapp_number || ""; $("contactEmail").value = data.contact_email || ""; $("address").value = data.address || ""; $("announcement").value = data.announcement || ""; }
 }
+
+$("announcementForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  message("announcementMessage", "Saving message…");
+  const { error } = await db.from("bakery_settings")
+    .update({ announcement: $("announcement").value.trim(), updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  message("announcementMessage", error ? "Could not save message: " + error.message : "Top Bar Message saved successfully.");
+});
 $("settingsForm").addEventListener("submit", async e => {
   e.preventDefault(); message("settingsMessage", "Saving…");
-  const row = { id:1, bakery_name:$("bakeryName").value.trim(), whatsapp_number:$("whatsapp").value.trim(), contact_email:$("contactEmail").value.trim(), address:$("address").value.trim(), announcement:$("announcement").value.trim(), currency:"RWF", updated_at:new Date().toISOString() };
+  const row = { id:1, bakery_name:$("bakeryName").value.trim(), whatsapp_number:$("whatsapp").value.trim(), contact_email:$("contactEmail").value.trim(), address:$("address").value.trim(), currency:"RWF", updated_at:new Date().toISOString() };
   const { error } = await db.from("bakery_settings").upsert(row, { onConflict:"id" });
   message("settingsMessage", error ? error.message : "Settings saved.");
 });
