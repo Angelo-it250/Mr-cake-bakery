@@ -76,3 +76,12 @@
 .special-offer-content .offer-product{font-weight:700;color:var(--ink)}
 .special-offer-content small{font-size:10px;color:var(--muted);margin-top:auto}
 @media(max-width:520px){.special-offers-grid{grid-template-columns:1fr}.special-offer-card{min-height:150px}}
+
+
+/* MTN Mobile Money checkout instructions */
+.payment-instructions{margin:18px 0;padding:17px;background:#fff;border:1px solid #ead3c5;border-left:4px solid #6b2d25;border-radius:9px}
+.payment-instructions h3{margin:0 0 8px;color:#6b2d25;font:700 19px 'Playfair Display',serif}
+.payment-instructions p{font-size:12px;line-height:1.6;color:var(--muted);margin:7px 0}
+.payment-number{display:block;font-size:23px;letter-spacing:1px;color:#6b2d25;margin:8px 0}
+.payment-instructions label{display:block;font-size:12px;font-weight:700;margin-top:12px}
+.payment-instructions input{display:block;margin-top:6px}
