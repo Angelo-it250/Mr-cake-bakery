@@ -231,6 +231,14 @@ function renderProducts() {
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
 }
 
+const favoritesOpenButton = $("favoritesOpen");
+if (favoritesOpenButton) {
+  favoritesOpenButton.addEventListener("click", () => {
+    const section = $("customerFavoritesSection");
+    if (section && !section.hidden) section.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
 async function loadCustomerFavorites() {
   const section = $("customerFavoritesSection");
   const container = $("customerFavorites");
@@ -245,16 +253,22 @@ async function loadCustomerFavorites() {
   if (error) {
     console.warn("Customer Favorites could not be loaded:", error.message);
     section.hidden = true;
+    const count = $("favoritesNavCount");
+    if (count) count.textContent = "0";
     return;
   }
 
   const favorites = data || [];
   if (!favorites.length) {
     section.hidden = true;
+    const count = $("favoritesNavCount");
+    if (count) count.textContent = "0";
     return;
   }
 
   section.hidden = false;
+  const favoritesCount = $("favoritesNavCount");
+  if (favoritesCount) favoritesCount.textContent = String(favorites.length);
   container.innerHTML = favorites.map(item => {
     const image = item.image_url || "https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery";
     const product = products.find(p => String(p.id) === String(item.product_id));
