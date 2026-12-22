@@ -65,7 +65,7 @@ function renderProducts() {
     button.onclick = () => {
       const product = products.find(item => String(item.id) === button.dataset.galleryProduct);
       if (!product) return;
-      const photos = [product.image, ...(product.images || [])].filter(Boolean).slice(0,5);
+      const photos = [product.image || "https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery", ...(product.images || [])].filter(Boolean).slice(0,5);
       const card = button.closest(".product");
       const mainImage = card && card.querySelector("[data-main-image]");
       if (mainImage) mainImage.src = photos[Number(button.dataset.galleryIndex)] || photos[0];
