@@ -265,11 +265,12 @@ async function loadOrders() {
     return `<article class="item order-card">
       <div class="order-info">
         <strong>${safe(o.customer_name)} · ${money(o.total_amount)}</strong>
-        <small>${safe(o.phone)} · ${safe(o.email || "")}<br>Payment method: ${safe(o.payment_method || "Not specified")}<br>MTN MoMo transaction ID: ${safe(o.payment_reference || "Not submitted")}${o.payment_submitted_at ? `<br>Payment submitted: ${new Date(o.payment_submitted_at).toLocaleString()}` : ""}${o.delivery_address ? `<br>Delivery: ${safe(o.delivery_address)}` : ""}${o.notes ? `<br>Notes / custom cake details: ${safe(o.notes)}` : ""}<br>${new Date(o.created_at).toLocaleString()}</small>
+        <small>${safe(o.phone)} · ${safe(o.email || "")}${o.delivery_address ? `<br>Delivery: ${safe(o.delivery_address)}` : ""}${o.notes ? `<br>Notes / custom cake details: ${safe(o.notes)}` : ""}<br>${new Date(o.created_at).toLocaleString()}</small>
         <div class="order-lines"><strong>Products ordered (${lines.length})</strong>${linesHtml}</div>
       </div>
       <div class="item-actions">
-        <span class="pill">${safe(o.payment_status)}</span>
+        <span class="pill">Payment: ${safe(o.payment_status || "pending")}</span>
+        <button data-payment-toggle="${o.id}" data-current-payment="${safe(o.payment_status || "pending")}">${String(o.payment_status || "pending").toLowerCase() === "paid" ? "Mark as Unpaid" : "Confirm Payment"}</button>
         <select data-status="${o.id}" data-current-status="${safe(o.status || "pending")}" aria-label="Order status">
           <option value="pending" ${o.status==="pending"?"selected":""}>Pending</option>
           <option value="confirmed" ${o.status==="confirmed"?"selected":""}>Confirmed</option>
@@ -305,6 +306,32 @@ async function loadOrders() {
       }
 
       message("globalMessage", "Order deleted successfully.");
+      await loadOrders();
+    };
+  });
+
+  document.querySelectorAll("[data-payment-toggle]").forEach(button => {
+    button.onclick = async () => {
+      const currentPayment = String(button.dataset.currentPayment || "pending").toLowerCase();
+      const newPayment = currentPayment === "paid" ? "pending" : "paid";
+      const question = newPayment === "paid"
+        ? "Confirm that you have received payment for this order?"
+        : "Mark this order as unpaid again?";
+      if (!confirm(question)) return;
+
+      button.disabled = true;
+      message("globalMessage", "Updating payment status…");
+      const { error } = await db.from("orders")
+        .update({ payment_status: newPayment })
+        .eq("id", button.dataset.paymentToggle);
+
+      if (error) {
+        button.disabled = false;
+        message("globalMessage", "Payment update failed: " + error.message);
+        return;
+      }
+
+      message("globalMessage", newPayment === "paid" ? "Payment confirmed successfully." : "Payment marked as pending.");
       await loadOrders();
     };
   });
