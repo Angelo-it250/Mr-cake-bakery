@@ -186,6 +186,10 @@ function renderCart() {
 }
 
 $("search").oninput=renderProducts;
+$("menuOpen").onclick=()=>$("menuModal").classList.add("show");
+$("heroMenuOpen").onclick=()=>$("menuModal").classList.add("show");
+$("trackOpen").onclick=()=>$("trackModal").classList.add("show");
+$("aboutOpen").onclick=()=>$("aboutModal").classList.add("show");
 $("offersOpen").onclick=()=>$("offersModal").classList.add("show");
 $("reviewsOpen").onclick=()=>$("reviewsModal").classList.add("show");
 $("cartOpen").onclick=()=>$("cartModal").classList.add("show");
