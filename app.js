@@ -186,6 +186,7 @@ function renderCart() {
 }
 
 $("search").oninput=renderProducts;
+$("offersOpen").onclick=()=>$("offersModal").classList.add("show");
 $("cartOpen").onclick=()=>$("cartModal").classList.add("show");
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove("show"));
 
