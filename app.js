@@ -55,7 +55,7 @@ function renderProducts() {
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.desc || "Freshly prepared for you.")}</p>
         <div class="product-bottom">
-          <span class="price">${money(p.price)}</span>
+          <span class="price">${discountForProduct(p.id,p.price).amount > 0 ? '<del>' + money(p.price) + '</del> <strong>' + money(discountForProduct(p.id,p.price).price) + '</strong>' : money(p.price)}</span>
           <button class="add" data-add="${esc(p.id)}">+ Add</button>
         </div>
       </div>
@@ -106,8 +106,16 @@ function add(id) {
 
 function renderCart() {
   $("cartCount").textContent = cart.reduce((a,x)=>a+x.qty,0);
-  $("cartItems").innerHTML = cart.map(x=>`<div class="cart-row"><span>${esc(x.name)} × ${x.qty}</span><strong>${money(x.price*x.qty)} <button data-remove="${esc(x.id)}">Remove</button></strong></div>`).join("") || "<p>Your cart is empty.</p>";
-  $("cartTotal").textContent = "Total: " + money(cart.reduce((a,x)=>a+x.price*x.qty,0));
+  const total = cart.reduce((sum,item) => sum + discountForProduct(item.id,item.price).price * item.qty,0);
+  $("cartItems").innerHTML = cart.map(item => {
+    const discount = discountForProduct(item.id,item.price);
+    const lineTotal = discount.price * item.qty;
+    const priceText = discount.amount > 0
+      ? '<del>' + money(item.price * item.qty) + '</del> <strong>' + money(lineTotal) + '</strong><small class="cart-discount-note">Discount applied: ' + money(discount.amount * item.qty) + '</small>'
+      : money(lineTotal);
+    return '<div class="cart-row"><span>' + esc(item.name) + ' × ' + item.qty + '</span><strong>' + priceText + ' <button data-remove="' + esc(item.id) + '">Remove</button></strong></div>';
+  }).join("") || "<p>Your cart is empty.</p>";
+  $("cartTotal").textContent = "Total: " + money(total);
   document.querySelectorAll("[data-remove]").forEach(b=>{
     b.onclick=()=>{
       cart=cart.filter(x=>String(x.id)!==String(b.dataset.remove));
@@ -330,20 +338,38 @@ $("enableCustomerNotifications").addEventListener("click", async () => {
 });
 
 
+let activeDiscounts = [];
+
+function discountForProduct(productId, basePrice) {
+  const matching = activeDiscounts.filter(offer => String(offer.product_id) === String(productId));
+  let best = { price: Number(basePrice), amount: 0, offer: null };
+  for (const offer of matching) {
+    const value = Number(offer.discount_value || 0);
+    const amount = offer.discount_type === "percent" ? Number(basePrice) * value / 100 : value;
+    const price = Math.max(0, Number(basePrice) - amount);
+    if (price < best.price) best = { price, amount: Number(basePrice) - price, offer };
+  }
+  return best;
+}
+
 async function loadSpecialOffers() {
   const container = $("specialOffers");
   if (!container) return;
+  const now = new Date().toISOString();
   const {data,error} = await db.from("special_offers")
-    .select("id,title,description,offer_type,discount_type,discount_value,starts_at,ends_at,products(name,price,image_url)")
+    .select("id,title,description,product_id,offer_type,discount_type,discount_value,starts_at,ends_at,products(name,price,image_url)")
     .eq("is_active",true)
-    .lte("starts_at",new Date().toISOString())
-    .gt("ends_at",new Date().toISOString())
+    .lte("starts_at",now)
+    .gt("ends_at",now)
     .order("created_at",{ascending:false});
   if (error) {
     console.error("Special offers loading error:",error.message);
     container.innerHTML = "<p>Special offers are temporarily unavailable.</p>";
     return;
   }
+  activeDiscounts = (data || []).filter(offer => offer.offer_type === "discount" && offer.product_id);
+  renderProducts();
+  renderCart();
   if (!data || !data.length) {
     container.innerHTML = "<p>There are no active special offers right now. Please check again soon.</p>";
     return;
