@@ -2,7 +2,26 @@
 const SUPABASE_URL = "https://bszzivzooszfmgfjespl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Jwu2uKSJJFbXhRc1ZFJiRQ_QEoh44Bk";
 
+
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadAnnouncement() {
+  const bar = document.getElementById("announcementBar");
+  const text = document.getElementById("announcementText");
+  if (!bar || !text) return;
+  const { data, error } = await db.from("bakery_settings")
+    .select("announcement")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error) {
+    console.warn("Announcement could not be loaded:", error.message);
+    return;
+  }
+  const message = String(data?.announcement || "").trim();
+  text.textContent = message;
+  bar.hidden = !message;
+}
+
 
 const CUSTOMER_VAPID_PUBLIC_KEY = "BIcmf39HqIIAkXOaK729R0z3hR9qk4M_2t7cDkFOwEOHRLlzOfBJ64lszaElzu-OSLK-shs3tBUVN-AHXZTmTqs";
 
@@ -579,5 +598,7 @@ loadSpecialOffers();
 loadApprovedReviews();
 loadReviewStats();
 renderCart();
+loadAnnouncement();
+setInterval(loadAnnouncement, 15000);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));
 image:"wedding-cake-photo.webp"
