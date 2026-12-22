@@ -240,9 +240,9 @@ if (favoritesOpenButton) {
 }
 
 async function loadCustomerFavorites() {
-  const section = $("customerFavoritesSection");
-  const container = $("customerFavorites");
-  if (!section || !container) return;
+  const popup = $("favoritesPopupProducts");
+  const count = $("favoritesNavCount");
+  if (!popup) return;
 
   const { data, error } = await db
     .from("customer_favorites")
@@ -252,28 +252,19 @@ async function loadCustomerFavorites() {
 
   if (error) {
     console.warn("Customer Favorites could not be loaded:", error.message);
-    section.hidden = true;
-    const count = $("favoritesNavCount");
     if (count) count.textContent = "0";
-    const popup = $("favoritesPopupProducts");
-    if (popup) popup.innerHTML = "<p class=\"favorites-empty\">Customer Favorites are temporarily unavailable. Please try again.</p>";
+    popup.innerHTML = "<p class=\"favorites-empty\">Customer Favorites are temporarily unavailable. Please try again.</p>";
     return;
   }
 
   const favorites = data || [];
+  if (count) count.textContent = String(favorites.length);
   if (!favorites.length) {
-    section.hidden = true;
-    const count = $("favoritesNavCount");
-    if (count) count.textContent = "0";
-    const popup = $("favoritesPopupProducts");
-    if (popup) popup.innerHTML = "<p class=\"favorites-empty\">Our best-selling treats will appear here as customers place orders.</p>";
+    popup.innerHTML = "<p class=\"favorites-empty\">Our best-selling treats will appear here as customers place orders.</p>";
     return;
   }
 
-  section.hidden = false;
-  const favoritesCount = $("favoritesNavCount");
-  if (favoritesCount) favoritesCount.textContent = String(favorites.length);
-  const cardsHtml = favorites.map(item => {
+  popup.innerHTML = favorites.map(item => {
     const image = item.image_url || "https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery";
     const product = products.find(p => String(p.id) === String(item.product_id));
     return '<article class="favorite-card">' +
@@ -284,14 +275,9 @@ async function loadCustomerFavorites() {
       (product ? '<button class="add" data-add="' + esc(product.id) + '">+ Add</button>' : '') +
       '</div></div></article>';
   }).join("");
-  container.innerHTML = cardsHtml;
-  const popup = $("favoritesPopupProducts");
-  if (popup) popup.innerHTML = cardsHtml;
 
-  [container, $("favoritesPopupProducts")].filter(Boolean).forEach(target => {
-    target.querySelectorAll("[data-add]").forEach(button => {
-      button.onclick = () => add(button.dataset.add);
-    });
+  popup.querySelectorAll("[data-add]").forEach(button => {
+    button.onclick = () => add(button.dataset.add);
   });
 }
 
