@@ -4,7 +4,7 @@ const SUPABASE_URL = "https://bszzivzooszfmgfjespl.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Jwu2uKSJJFbXhRc1ZFJiRQ_QEoh44Bk";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
-let owner = null, products = [], currentImageUrl = "";
+let owner = null, products = [], currentImageUrl = "", currentGalleryUrls = [];
 let knownOrderIds = null, orderPollTimer = null, adminNotifications = [];
 let adminAudioContext = null;
 function playAdminAlarm() {
@@ -151,27 +151,66 @@ async function loadProducts() {
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editProduct(b.dataset.edit));
   document.querySelectorAll("[data-delete]").forEach(b => b.onclick = () => deleteProduct(b.dataset.delete));
 }
-$("newProduct").onclick = () => { $("productForm").hidden = false; $("productForm").reset(); $("productId").value = ""; currentImageUrl = ""; $("productAvailable").checked = true; };
+$("newProduct").onclick = () => { $("productForm").hidden = false; $("productForm").reset(); $("productId").value = ""; currentImageUrl = ""; currentGalleryUrls = []; renderProductGalleryPreview(); $("productAvailable").checked = true; };
 $("cancelProduct").onclick = () => { $("productForm").hidden = true; };
 function editProduct(id) {
   const p = products.find(x => x.id === id); if (!p) return;
   $("productForm").hidden = false; $("productId").value = p.id; $("productName").value = p.name;
   $("productCategory").value = p.category; $("productPrice").value = p.price;
   $("productDescription").value = p.description || ""; $("productAvailable").checked = p.available;
-  $("productImage").value = ""; currentImageUrl = p.image_url || "";
+  $("productImage").value = ""; $("productGallery").value = "";
+  currentImageUrl = p.image_url || "";
+  currentGalleryUrls = Array.isArray(p.image_urls) ? [...p.image_urls] : [];
+  renderProductGalleryPreview();
   $("productForm").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+function renderProductGalleryPreview() {
+  const preview = $("productGalleryPreview");
+  if (!preview) return;
+  const allPhotos = [...(currentImageUrl ? [{url:currentImageUrl,label:"Main photo",main:true}] : []), ...currentGalleryUrls.map((url,index)=>({url,label:"Photo "+(index+2),main:false,index}))];
+  preview.innerHTML = allPhotos.map(photo => '<div class="gallery-preview-item"><img src="' + safe(photo.url) + '" alt="' + safe(photo.label) + '"><small>' + safe(photo.label) + '</small>' + (photo.main ? '<span class="gallery-main-tag">Main</span>' : '<button type="button" data-remove-gallery="' + photo.index + '">Remove</button>') + '</div>').join("") || '<p class="gallery-empty">No saved photos yet. Add a main photo and up to four additional photos.</p>';
+  preview.querySelectorAll("[data-remove-gallery]").forEach(button => {
+    button.onclick = () => {
+      currentGalleryUrls.splice(Number(button.dataset.removeGallery),1);
+      renderProductGalleryPreview();
+    };
+  });
+}
+$("productGallery").addEventListener("change", () => {
+  const selected = Array.from($("productGallery").files || []);
+  const existingCount = (currentImageUrl ? 1 : 0) + currentGalleryUrls.length;
+  if (existingCount + selected.length > 5) {
+    message("productMessage", "A product can have a maximum of 5 photos, including the main photo.");
+    $("productGallery").value = "";
+  } else {
+    message("productMessage", selected.length ? selected.length + " additional photo(s) selected." : "");
+  }
+});
 $("productForm").addEventListener("submit", async e => {
   e.preventDefault(); message("productMessage", "Saving…");
-  const id = $("productId").value; const file = $("productImage").files[0];
-  if (file) {
+  const id = $("productId").value;
+  const mainFile = $("productImage").files[0];
+  const extraFiles = Array.from($("productGallery").files || []);
+  const uploadProductPhoto = async file => {
     const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const path = `${crypto.randomUUID()}.${ext}`;
+    const path = crypto.randomUUID() + "." + ext;
     const { error: uploadError } = await db.storage.from("bakery-images").upload(path, file, { upsert: false, contentType: file.type });
-    if (uploadError) { message("productMessage", "Photo upload failed: " + uploadError.message); return; }
-    currentImageUrl = db.storage.from("bakery-images").getPublicUrl(path).data.publicUrl;
+    if (uploadError) throw uploadError;
+    return db.storage.from("bakery-images").getPublicUrl(path).data.publicUrl;
+  };
+  try {
+    if (mainFile) currentImageUrl = await uploadProductPhoto(mainFile);
+    const totalPhotos = (currentImageUrl ? 1 : 0) + currentGalleryUrls.length + extraFiles.length;
+    if (totalPhotos > 5) {
+      message("productMessage", "A product can have a maximum of 5 photos, including the main photo.");
+      return;
+    }
+    for (const file of extraFiles) currentGalleryUrls.push(await uploadProductPhoto(file));
+  } catch (uploadError) {
+    message("productMessage", "Photo upload failed: " + (uploadError.message || uploadError));
+    return;
   }
-  const row = { name: $("productName").value.trim(), category: $("productCategory").value, price: Number($("productPrice").value), description: $("productDescription").value.trim(), image_url: currentImageUrl || null, available: $("productAvailable").checked, updated_at: new Date().toISOString() };
+  const row = { name: $("productName").value.trim(), category: $("productCategory").value, price: Number($("productPrice").value), description: $("productDescription").value.trim(), image_url: currentImageUrl || null, image_urls: currentGalleryUrls, available: $("productAvailable").checked, updated_at: new Date().toISOString() };
   const result = id ? await db.from("products").update(row).eq("id", id) : await db.from("products").insert(row);
   if (result.error) { message("productMessage", result.error.message); return; }
   message("productMessage", "Product saved."); $("productForm").hidden = true; await loadProducts();
