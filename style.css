@@ -80,3 +80,19 @@
 @media(max-width:760px){.section-nav-btn{padding:8px 12px;font-size:11px}.menu-modal,.track-modal,.about-modal{padding:24px 16px}.menu-modal .products{max-height:65vh}.menu-modal .products{grid-template-columns:repeat(2,minmax(0,1fr))}.track-modal .tracking{padding:0;grid-template-columns:1fr}.about-modal .about{display:block;padding:8px 0}.about-modal .about-note{margin-top:20px}}
 
 .menu-cart-bar{display:flex;justify-content:flex-end;margin:0 0 14px}.menu-cart-bar .cart-btn{padding:11px 20px}@media(max-width:760px){.menu-cart-bar{justify-content:stretch}.menu-cart-bar .cart-btn{width:100%}}
+
+/* Modern Mr Cake Bakery footer */
+.site-footer{background:#211b19;color:#f8eee8;padding:54px clamp(20px,7vw,90px) 20px;margin-top:65px}
+.footer-top{max-width:1280px;margin:0 auto 38px;display:grid;grid-template-columns:1.45fr 1fr 1fr 1.15fr;gap:42px}
+.footer-brand{max-width:310px}
+.footer-logo{display:inline-flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font:700 20px 'Playfair Display',serif}
+.footer-logo img{width:54px;height:54px;object-fit:contain;border-radius:50%;background:#fff}
+.footer-brand p{color:#c9bbb4;font-size:13px;line-height:1.8;margin:17px 0 22px}
+.footer-whatsapp{display:inline-flex;align-items:center;gap:9px;background:#20c968;color:#fff;text-decoration:none;border-radius:28px;padding:11px 18px;font-size:13px;font-weight:700}
+.footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.footer-column h3{font:700 16px 'DM Sans',sans-serif;color:#fff;margin:5px 0 7px}
+.footer-column a,.footer-column button{border:0;padding:0;background:none;color:#d5c9c3;text-decoration:none;font:400 14px 'DM Sans',sans-serif;cursor:pointer;text-align:left}
+.footer-column a:hover,.footer-column button:hover{color:#e4ad85}
+.footer-bottom{max-width:1280px;margin:0 auto;border-top:1px solid #ffffff20;padding-top:18px;display:flex;justify-content:space-between;gap:15px;color:#bcaea7;font-size:12px}
+@media(max-width:850px){.footer-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.footer-brand{max-width:none}}
+@media(max-width:520px){.site-footer{padding:38px 22px 18px;margin-top:45px}.footer-top{grid-template-columns:1fr 1fr;gap:28px 18px}.footer-brand{grid-column:1/-1}.footer-logo{font-size:18px}.footer-column h3{font-size:14px}.footer-column a,.footer-column button{font-size:13px}.footer-bottom{flex-direction:column;gap:7px;font-size:11px}}
