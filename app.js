@@ -38,6 +38,44 @@ function renderFilters() {
   });
 }
 
+function ensureImageZoom() {
+  if ($("imageZoomOverlay")) return;
+  const overlay = document.createElement("div");
+  overlay.id = "imageZoomOverlay";
+  overlay.className = "image-zoom-overlay";
+  overlay.hidden = true;
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Product photo preview");
+  overlay.innerHTML = `
+    <button type="button" class="image-zoom-close" aria-label="Close photo preview">&times;</button>
+    <img class="image-zoom-full" alt="Product photo enlarged">
+    <p class="image-zoom-hint">Click outside the photo or press Escape to close</p>
+  `;
+  document.body.appendChild(overlay);
+  const close = () => {
+    overlay.hidden = true;
+    document.body.classList.remove("image-zoom-open");
+  };
+  overlay.querySelector(".image-zoom-close").addEventListener("click", close);
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) close();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !overlay.hidden) close();
+  });
+}
+
+function openImageZoom(src, alt) {
+  ensureImageZoom();
+  const overlay = $("imageZoomOverlay");
+  const image = overlay.querySelector(".image-zoom-full");
+  image.src = src;
+  image.alt = alt || "Product photo enlarged";
+  overlay.hidden = false;
+  document.body.classList.add("image-zoom-open");
+}
+
 function renderProducts() {
   let q = $("search").value.toLowerCase();
   let list = products.filter(p =>
@@ -61,6 +99,20 @@ function renderProducts() {
       '</span><button class="add" data-add="' + esc(p.id) + '">+ Add</button></div></div></article>';
   }).join("") || "<p>No products found.</p>";
 
+  document.querySelectorAll("[data-main-image]").forEach(image => {
+    image.onclick = () => {
+      if (image.src) openImageZoom(image.src, image.alt);
+    };
+    image.setAttribute("tabindex", "0");
+    image.setAttribute("role", "button");
+    image.setAttribute("aria-label", "Enlarge " + image.alt);
+    image.onkeydown = event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        if (image.src) openImageZoom(image.src, image.alt);
+      }
+    };
+  });
   document.querySelectorAll("[data-gallery-product]").forEach(button => {
     button.onclick = () => {
       const product = products.find(item => String(item.id) === button.dataset.galleryProduct);
