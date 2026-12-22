@@ -40,31 +40,39 @@ function renderFilters() {
 
 function renderProducts() {
   let q = $("search").value.toLowerCase();
-
   let list = products.filter(p =>
     (category === "All" || p.category === category) &&
     (p.name + " " + p.desc).toLowerCase().includes(q)
   );
 
-  $("products").innerHTML = list.map(p => `
-    <article class="product">
-      <img src="${esc(p.image || "")}" alt="${esc(p.name)}"
-      onerror="this.src='https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery'">
-      <div class="product-info">
-        <small>${esc(p.category)}</small>
-        <h3>${esc(p.name)}</h3>
-        <p>${esc(p.desc || "Freshly prepared for you.")}</p>
-        <div class="product-bottom">
-          <span class="price">${discountForProduct(p.id,p.price).amount > 0 ? '<del>' + money(p.price) + '</del> <strong>' + money(discountForProduct(p.id,p.price).price) + '</strong>' : money(p.price)}</span>
-          <button class="add" data-add="${esc(p.id)}">+ Add</button>
-        </div>
-      </div>
-    </article>
-  `).join("") || "<p>No products found.</p>";
+  $("products").innerHTML = list.map(p => {
+    const gallery = [p.image, ...(p.images || [])].filter(Boolean).slice(0,5);
+    const thumbs = gallery.length > 1
+      ? '<div class="product-gallery-thumbs" aria-label="More photos of ' + esc(p.name) + '">' +
+        gallery.map((url,index) => '<button type="button" class="product-gallery-thumb ' + (index===0 ? "active" : "") + '" data-gallery-product="' + esc(p.id) + '" data-gallery-index="' + index + '" aria-label="Show photo ' + (index+1) + '"><img src="' + esc(url) + '" alt=""></button>').join("") +
+        '</div>'
+      : "";
+    return '<article class="product">' +
+      '<img class="product-main-image" data-main-image="' + esc(p.id) + '" src="' + esc(gallery[0] || "") + '" alt="' + esc(p.name) + '" onerror="this.src=\\'https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery\\'">' +
+      thumbs +
+      '<div class="product-info"><small>' + esc(p.category) + '</small><h3>' + esc(p.name) + '</h3><p>' + esc(p.desc || "Freshly prepared for you.") + '</p>' +
+      '<div class="product-bottom"><span class="price">' +
+      (discountForProduct(p.id,p.price).amount > 0 ? '<del>' + money(p.price) + '</del> <strong>' + money(discountForProduct(p.id,p.price).price) + '</strong>' : money(p.price)) +
+      '</span><button class="add" data-add="' + esc(p.id) + '">+ Add</button></div></div></article>';
+  }).join("") || "<p>No products found.</p>";
 
-  document.querySelectorAll("[data-add]").forEach(b =>
-    b.onclick = () => add(b.dataset.add)
-  );
+  document.querySelectorAll("[data-gallery-product]").forEach(button => {
+    button.onclick = () => {
+      const product = products.find(item => String(item.id) === button.dataset.galleryProduct);
+      if (!product) return;
+      const photos = [product.image, ...(product.images || [])].filter(Boolean).slice(0,5);
+      const card = button.closest(".product");
+      const mainImage = card && card.querySelector("[data-main-image]");
+      if (mainImage) mainImage.src = photos[Number(button.dataset.galleryIndex)] || photos[0];
+      button.parentElement.querySelectorAll(".product-gallery-thumb").forEach(item => item.classList.toggle("active", item === button));
+    };
+  });
+  document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
 }
 
 async function loadProducts() {
@@ -88,7 +96,8 @@ async function loadProducts() {
     category: p.category,
     price: Number(p.price),
     desc: p.description || "",
-    image: p.image_url || ""
+    image: p.image_url || "",
+    images: Array.isArray(p.image_urls) ? p.image_urls : []
   }));
 
   renderProducts();
