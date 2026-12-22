@@ -168,7 +168,10 @@ function renderProductGalleryPreview() {
   const preview = $("productGalleryPreview");
   if (!preview) return;
   const allPhotos = [...(currentImageUrl ? [{url:currentImageUrl,label:"Main photo",main:true}] : []), ...currentGalleryUrls.map((url,index)=>({url,label:"Photo "+(index+2),main:false,index}))];
-  preview.innerHTML = allPhotos.map(photo => '<div class="gallery-preview-item"><img src="' + safe(photo.url) + '" alt="' + safe(photo.label) + '"><small>' + safe(photo.label) + '</small>' + (photo.main ? '<span class="gallery-main-tag">Main</span>' : '<button type="button" data-remove-gallery="' + photo.index + '">Remove</button>') + '</div>').join("") || '<p class="gallery-empty">No saved photos yet. Add a main photo and up to four additional photos.</p>';
+  preview.innerHTML = allPhotos.map(photo => '<div class="gallery-preview-item"><img src="' + safe(photo.url) + '" alt="' + safe(photo.label) + '"><small>' + safe(photo.label) + '</small>' + (photo.main ? '<button type="button" data-remove-main>Remove main</button>' : '<button type="button" data-remove-gallery="' + photo.index + '">Remove</button>') + '</div>').join("") || '<p class="gallery-empty">No saved photos yet. Add a main photo and up to four additional photos.</p>';
+  preview.querySelectorAll("[data-remove-main]").forEach(button => {
+    button.onclick = () => { currentImageUrl = ""; renderProductGalleryPreview(); };
+  });
   preview.querySelectorAll("[data-remove-gallery]").forEach(button => {
     button.onclick = () => {
       currentGalleryUrls.splice(Number(button.dataset.removeGallery),1);
