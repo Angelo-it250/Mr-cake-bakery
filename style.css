@@ -112,3 +112,8 @@
 .announcement-bar[hidden]{display:none}
 .announcement-icon{font-size:18px;line-height:1}
 @media(max-width:520px){.announcement-bar{font-size:12px;padding:9px 12px;gap:7px}}
+
+/* Language selector in the site top bar */
+.language-picker{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;color:var(--wine);font-size:14px}
+.language-picker select{border:1px solid #ead5c8;border-radius:22px;background:#fff;color:var(--wine);padding:9px 12px;font:700 12px 'DM Sans',sans-serif;cursor:pointer;max-width:125px}
+@media(max-width:760px){.language-picker{position:absolute;top:13px;right:12px}.language-picker select{padding:7px 9px;font-size:11px;max-width:105px}.topbar{position:relative}}
