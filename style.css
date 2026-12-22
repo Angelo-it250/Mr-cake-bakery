@@ -32,3 +32,5 @@
 .about-social a:hover{background:var(--wine);color:#fff}
 
 .about-social a{gap:9px}.instagram-icon{width:19px;height:19px;flex:0 0 19px;display:block}
+
+.product-gallery-thumbs{display:flex;gap:7px;padding:9px 12px 0;overflow-x:auto}.product-gallery-thumb{flex:0 0 48px;width:48px;height:42px;padding:2px;border:1px solid #eaded5;border-radius:6px;background:#fff;cursor:pointer;opacity:.78}.product-gallery-thumb.active{border:2px solid var(--wine);opacity:1}.product-gallery-thumb img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}
