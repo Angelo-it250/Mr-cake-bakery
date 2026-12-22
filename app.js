@@ -23,6 +23,89 @@ async function loadAnnouncement() {
 }
 
 
+
+/* Customer website language selector */
+const translations = {
+  rw: {
+    "Menu":"Ibicuruzwa","Track Order":"Kurikirana ibyo watumije","About":"Abo turi bo","Special Offers":"Ibiciro byihariye","Customer Reviews":"Ibitekerezo by'abakiriya",
+    "A LITTLE JOY IN EVERY BITE":"Ibyishimo muri buri kinyobwa n'iryo funguro","Make every moment":"Buri mwanya ube uwihariye","a little sweeter.":"urushijeho kuryoha.",
+    "Beautiful cakes and delicious snacks, freshly prepared for your special moments.":"Dutegura gateaux nziza n'ibiribwa biryoshye ku bihe byihariye byawe.",
+    "Search":"Shakisha","Explore our menu":"Reba ibicuruzwa byacu","MADE FRESH FOR YOU":"Byateguwe bishya ku bwawe","Our delicious menu":"Ibicuruzwa byacu biryoshye","Choose your favourite treats and add them to your order.":"Hitamo ibyo ukunda ubishyire mu byo utumiza.",
+    "View Cart":"Reba ibyo wahisemo","All":"Byose","Cakes":"Gateaux","Snacks":"Ibiribwa","Soft Drinks":"Ibinyobwa",
+    "YOUR ORDER, YOUR PEACE OF MIND":"Menya aho ibyo watumije bigeze","Track your order":"Kurikirana ibyo watumije","Enter the Order ID and phone number you used at checkout to see the latest update.":"Andika nimero y'itumiza na telefone wakoresheje kugira ngo urebe uko bigeze.",
+    "Order ID":"Nimero y'itumiza","Phone number used at checkout":"Telefone wakoresheje utumiza","Track my order":"Kurikirana itumiza ryanjye",
+    "OUR PROMISE":"Icyo twiyemeje","Good moments start":"Ibihe byiza bitangirira","with something sweet.":"ku kintu kiryoshye.","From birthday celebrations to everyday cravings, Mr Cake Bakery makes treats with care. Contact us to discuss custom cake designs and special orders.":"Kuva ku birori by'amavuko kugeza ku byo kurya bya buri munsi, Mr Cake Bakery ibategurira ibyiza. Twandikire tuganire kuri gateaux mwifuza.",
+    "LIMITED-TIME TREATS":"Ibyiza by'igihe gito","Discover our current promotions and weekly specials.":"Reba promotions zacu n'ibidasanzwe bya buri cyumweru.",
+    "Your order":"Ibyo watumije","Your name":"Amazina yawe","Phone number":"Nimero ya telefone","Send Order":"Ohereza itumiza",
+    "Click Send Order to place your order. We will review it and contact you shortly.":"Kanda Ohereza itumiza. Turarisuzuma maze tukuvugishe vuba.",
+    "SHARE YOUR EXPERIENCE":"Sangiza abandi uko wabibonye","Customer reviews":"Ibitekerezo by'abakiriya","Have you received your order? Tell us what you think.":"Wakiriye ibyo watumije? Tubwire uko wabibonye.",
+    "Your rating":"Amanota utanga","Your comment":"Igitekerezo cyawe","Submit review":"Ohereza igitekerezo",
+    "Company":"Sosiyete","Home":"Ahabanza","About Us":"Abo turi bo","Contact Us":"Twandikire","Shop":"Gura","Menu / Products":"Ibicuruzwa","Cart":"Ibyo wahisemo","Customer Service":"Serivisi ku bakiriya","How to Order":"Uko watumiza","Customer Support":"Ubufasha ku bakiriya",
+    "Freshly baked with love. Cakes, snacks and sweet moments made special in Rwanda.":"Bitegurwa bishyizwemo urukundo. Gateaux, ibiribwa n'ibihe byiza mu Rwanda.",
+    "Chat on WhatsApp":"Twandikire kuri WhatsApp","All rights reserved.":"Uburenganzira bwose burabitswe."
+  },
+  fr: {
+    "Menu":"Menu","Track Order":"Suivre ma commande","About":"À propos","Special Offers":"Offres spéciales","Customer Reviews":"Avis clients",
+    "A LITTLE JOY IN EVERY BITE":"UN PEU DE JOIE À CHAQUE BOUCHÉE","Make every moment":"Rendez chaque instant","a little sweeter.":"un peu plus doux.",
+    "Beautiful cakes and delicious snacks, freshly prepared for your special moments.":"De beaux gâteaux et de délicieux snacks, préparés pour vos moments spéciaux.",
+    "Search":"Rechercher","Explore our menu":"Découvrir le menu","MADE FRESH FOR YOU":"PRÉPARÉ FRAÎCHEMENT POUR VOUS","Our delicious menu":"Notre délicieux menu","Choose your favourite treats and add them to your order.":"Choisissez vos gourmandises préférées et ajoutez-les à votre commande.",
+    "View Cart":"Voir le panier","All":"Tout","Cakes":"Gâteaux","Snacks":"Snacks","Soft Drinks":"Boissons",
+    "YOUR ORDER, YOUR PEACE OF MIND":"VOTRE COMMANDE EN TOUTE SÉRÉNITÉ","Track your order":"Suivre votre commande","Enter the Order ID and phone number you used at checkout to see the latest update.":"Saisissez le numéro de commande et le téléphone utilisés pour voir la mise à jour.",
+    "Order ID":"Numéro de commande","Phone number used at checkout":"Téléphone utilisé lors de la commande","Track my order":"Suivre ma commande",
+    "OUR PROMISE":"NOTRE ENGAGEMENT","Good moments start":"Les bons moments commencent","with something sweet.":"avec une douceur.","From birthday celebrations to everyday cravings, Mr Cake Bakery makes treats with care. Contact us to discuss custom cake designs and special orders.":"Des anniversaires aux envies du quotidien, Mr Cake Bakery prépare des douceurs avec soin. Contactez-nous pour vos gâteaux personnalisés.",
+    "LIMITED-TIME TREATS":"OFFRES À DURÉE LIMITÉE","Discover our current promotions and weekly specials.":"Découvrez nos promotions et offres de la semaine.",
+    "Your order":"Votre commande","Your name":"Votre nom","Phone number":"Numéro de téléphone","Send Order":"Envoyer la commande",
+    "Click Send Order to place your order. We will review it and contact you shortly.":"Cliquez sur Envoyer la commande. Nous la vérifierons et vous contacterons rapidement.",
+    "SHARE YOUR EXPERIENCE":"PARTAGEZ VOTRE EXPÉRIENCE","Customer reviews":"Avis clients","Have you received your order? Tell us what you think.":"Vous avez reçu votre commande ? Donnez-nous votre avis.",
+    "Your rating":"Votre note","Your comment":"Votre commentaire","Submit review":"Envoyer l'avis",
+    "Company":"Entreprise","Home":"Accueil","About Us":"À propos","Contact Us":"Contactez-nous","Shop":"Boutique","Menu / Products":"Menu / Produits","Cart":"Panier","Customer Service":"Service client","How to Order":"Comment commander","Customer Support":"Assistance client",
+    "Freshly baked with love. Cakes, snacks and sweet moments made special in Rwanda.":"Préparé avec amour. Gâteaux, snacks et doux moments au Rwanda.",
+    "Chat on WhatsApp":"Discuter sur WhatsApp","All rights reserved.":"Tous droits réservés."
+  }
+};
+const originalTextNodes = new WeakMap();
+const originalAttributes = new WeakMap();
+function applyLanguage(language) {
+  const dictionary = translations[language] || {};
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+    const original = originalTextNodes.get(node);
+    const trimmed = original.trim();
+    if (!trimmed) continue;
+    const translated = dictionary[trimmed];
+    if (translated) node.nodeValue = original.replace(trimmed, translated);
+    else if (language === "en") node.nodeValue = original;
+  }
+  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el => {
+    if (!originalAttributes.has(el)) originalAttributes.set(el, el.getAttribute("placeholder"));
+    const original = originalAttributes.get(el);
+    const map = {
+      "Search cakes, snacks & drinks…": {rw:"Shakisha gateaux, ibiribwa n'ibinyobwa…",fr:"Rechercher gâteaux, snacks et boissons…"},
+      "Search cakes, snacks & soft drinks…": {rw:"Shakisha gateaux, ibiribwa n'ibinyobwa…",fr:"Rechercher gâteaux, snacks et boissons…"},
+      "Paste your Order ID": {rw:"Andika nimero y'itumiza",fr:"Saisissez votre numéro de commande"},
+      "e.g. 078…": {rw:"Urugero: 078…",fr:"Ex. 078…"},
+      "Your name": {rw:"Amazina yawe",fr:"Votre nom"},
+      "07…": {rw:"07…",fr:"07…"}
+    };
+    el.placeholder = language === "en" ? original : (map[original]?.[language] || original);
+  });
+  document.documentElement.lang = language;
+}
+const languageSelect = document.getElementById("languageSelect");
+if (languageSelect) {
+  const savedLanguage = localStorage.getItem("mcb_language") || "en";
+  languageSelect.value = savedLanguage;
+  applyLanguage(savedLanguage);
+  languageSelect.addEventListener("change", () => {
+    localStorage.setItem("mcb_language", languageSelect.value);
+    applyLanguage(languageSelect.value);
+  });
+  const languageObserver = new MutationObserver(() => applyLanguage(languageSelect.value));
+  languageObserver.observe(document.body, {childList:true,subtree:true});
+}
+
 const CUSTOMER_VAPID_PUBLIC_KEY = "BIcmf39HqIIAkXOaK729R0z3hR9qk4M_2t7cDkFOwEOHRLlzOfBJ64lszaElzu-OSLK-shs3tBUVN-AHXZTmTqs";
 
 let products = [];
