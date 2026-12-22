@@ -33,7 +33,7 @@
 </script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body id='top'>
 <header class="topbar">
   <a class="brand" href="#" aria-label="Mr Cake Bakery home">
     <img src="mr-cake-logo.webp" alt="Mr Cake Bakery Logo" class="logo">
@@ -73,8 +73,19 @@
   </form>
 </section></div></div>
 <div class="overlay" id="aboutModal"><div class="modal about-modal"><button class="close" data-close="aboutModal" aria-label="Close about">×</button><section class="about" id="about"><div><p class="eyebrow">OUR PROMISE</p><h2>Good moments start<br>with something sweet.</h2><p>From birthday celebrations to everyday cravings, Mr Cake Bakery makes treats with care. Contact us to discuss custom cake designs and special orders.</p><div class="about-social"><a href="https://www.instagram.com/mr_cake_baker/" target="_blank" rel="noopener noreferrer" aria-label="Visit Mr Cake Bakery on Instagram"><svg class="instagram-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg></a></div></div><div class="about-note">🎂 <strong>Made for your moments</strong><span>Birthdays · Weddings · Everyday treats</span></div></section></div></div>
-<footer>
-© <span id="year"></span> Mr Cake Bakery · Freshly baked with love</footer>
+<footer class="site-footer" id="site-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a class="footer-logo" href="#top"><img src="mr-cake-logo.webp" alt="Mr Cake Bakery logo"><span>Mr Cake Bakery</span></a>
+      <p>Freshly baked with love. Cakes, snacks and sweet moments made special in Rwanda.</p>
+      <a class="footer-whatsapp" href="https://wa.me/250786634974" target="_blank" rel="noopener noreferrer">☏ Chat on WhatsApp</a>
+    </div>
+    <div class="footer-column"><h3>Company</h3><a href="#top">Home</a><button type="button" data-footer-open="aboutModal">About Us</button><a href="https://wa.me/250786634974" target="_blank" rel="noopener noreferrer">Contact Us</a></div>
+    <div class="footer-column"><h3>Shop</h3><button type="button" data-footer-open="menuModal">Menu / Products</button><button type="button" data-footer-open="cartModal">Cart</button><button type="button" data-footer-open="trackModal">Track Order</button><button type="button" data-footer-open="offersModal">Special Offers</button></div>
+    <div class="footer-column"><h3>Customer Service</h3><button type="button" data-footer-open="reviewsModal">Customer Reviews</button><button type="button" data-footer-open="menuModal">How to Order</button><a href="https://wa.me/250786634974" target="_blank" rel="noopener noreferrer">Customer Support</a><a href="https://www.instagram.com/mr_cake_baker/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+  </div>
+  <div class="footer-bottom"><span>© <span id="year"></span> Mr Cake Bakery. All rights reserved.</span><span>Freshly baked with love · Rwanda</span></div>
+</footer>
 <div class="overlay" id="reviewsModal"><div class="modal reviews-modal"><button class="close" data-close="reviewsModal" aria-label="Close customer reviews">×</button><section class="reviews-section" id="reviews">
   <div class="reviews-heading">
     <p class="eyebrow">SHARE YOUR EXPERIENCE</p>
