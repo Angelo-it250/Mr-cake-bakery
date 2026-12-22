@@ -82,7 +82,7 @@
 .menu-cart-bar{display:flex;justify-content:flex-end;margin:0 0 14px}.menu-cart-bar .cart-btn{padding:11px 20px}@media(max-width:760px){.menu-cart-bar{justify-content:stretch}.menu-cart-bar .cart-btn{width:100%}}
 
 /* Modern Mr Cake Bakery footer */
-.site-footer{background:#211b19;color:#f8eee8;padding:54px clamp(20px,7vw,90px) 20px;margin-top:65px}
+.site-footer{background:#000000;color:#f8eee8;padding:54px clamp(20px,7vw,90px) 20px;margin-top:65px}
 .footer-top{max-width:1280px;margin:0 auto 38px;display:grid;grid-template-columns:1.45fr 1fr 1fr 1.15fr;gap:42px}
 .footer-brand{max-width:310px}
 .footer-logo{display:inline-flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font:700 20px 'Playfair Display',serif}
