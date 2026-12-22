@@ -185,6 +185,14 @@ function renderCart() {
   });
 }
 
+document.addEventListener("click", event => {
+  const footerButton = event.target.closest("[data-footer-open]");
+  if (!footerButton) return;
+  const modalId = footerButton.dataset.footerOpen;
+  if (modalId === "cartModal") $("menuModal").classList.remove("show");
+  const modal = $(modalId);
+  if (modal) modal.classList.add("show");
+});
 $("search").oninput=renderProducts;
 $("menuOpen").onclick=()=>$("menuModal").classList.add("show");
 $("heroMenuOpen").onclick=()=>$("menuModal").classList.add("show");
