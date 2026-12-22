@@ -192,7 +192,7 @@ $("trackOpen").onclick=()=>$("trackModal").classList.add("show");
 $("aboutOpen").onclick=()=>$("aboutModal").classList.add("show");
 $("offersOpen").onclick=()=>$("offersModal").classList.add("show");
 $("reviewsOpen").onclick=()=>$("reviewsModal").classList.add("show");
-$("cartOpen").onclick=()=>$("cartModal").classList.add("show");
+$("cartOpen").onclick=()=>{$("menuModal").classList.remove("show");$("cartModal").classList.add("show");};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove("show"));
 
 $("checkout").onclick = async () => {
