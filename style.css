@@ -156,4 +156,4 @@
 .menu-cart-bar .basket-cart-btn b{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px;border:1.5px solid #fff;border-radius:50%;background:#e52332;color:#fff;font-size:10px;font-weight:800;line-height:1;margin:0}
 @media(max-width:760px){.menu-cart-bar{justify-content:flex-end}.menu-cart-bar .basket-cart-btn{width:38px;height:38px;min-width:38px}.basket-icon{width:26px;height:26px}.menu-cart-bar .basket-cart-btn b{top:-1px;right:-1px;min-width:18px;height:18px;font-size:9px}}
 
-.footer-whatsapp .whatsapp-icon{width:19px;height:19px;flex:0 0 19px;display:block}
+.footer-whatsapp .whatsapp-icon{width:15px;height:15px;flex:0 0 15px;display:block}
