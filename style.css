@@ -144,3 +144,7 @@
 .favorites-heart{font-size:20px;line-height:1}
 .favorites-nav-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b8324a;color:#fff;font-size:11px;font-weight:800;line-height:1}
 @media(max-width:760px){.favorites-nav-btn{height:32px;min-width:42px;padding:0 8px}.favorites-heart{font-size:18px}.favorites-nav-count{min-width:17px;height:17px;font-size:10px}}
+
+/* Customer Favorites popup */
+.favorites-modal{width:min(1000px,96vw);max-height:88vh}.favorites-modal .intro h2{font-size:34px}.favorites-modal .customer-favorites-grid{margin-top:20px}.favorites-empty{grid-column:1/-1;text-align:center;padding:35px 15px;color:var(--muted);background:#fff;border-radius:10px}
+@media(max-width:650px){.favorites-modal{padding:24px 16px}.favorites-modal .customer-favorites-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.favorites-modal .favorite-card>img{height:130px}.favorites-modal .favorite-info{padding:10px}.favorites-modal .favorite-info h3{font-size:15px}}
