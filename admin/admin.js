@@ -377,7 +377,7 @@ function localDateTime(value) {
 function populateOfferProducts(selectedId="") {
   const select = $("offerProduct");
   if (!select) return;
-  select.innerHTML = '<option value="">No specific product</option>' + products.map(p =>
+  select.innerHTML = '<option value="">Choose a product</option>' + products.map(p =>
     '<option value="' + safe(p.id) + '">' + safe(p.name) + '</option>'
   ).join("");
   select.value = selectedId || "";
@@ -470,6 +470,10 @@ $("offerForm").addEventListener("submit", async event => {
     return;
   }
   const type = $("offerType").value;
+  if (type === "discount" && !$("offerProduct").value) {
+    message("offerMessage","Please select the product that should receive this discount.");
+    return;
+  }
   const discountType = type === "discount" ? $("offerDiscountType").value : null;
   const discountValue = type === "discount" ? Number($("offerDiscountValue").value) : 0;
   if (type === "discount" && (!Number.isFinite(discountValue) || discountValue < 0 || (discountType === "percent" && discountValue > 100))) {
