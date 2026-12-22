@@ -148,3 +148,10 @@
 /* Customer Favorites popup */
 .favorites-modal{width:min(1000px,96vw);max-height:88vh}.favorites-modal .intro h2{font-size:34px}.favorites-modal .customer-favorites-grid{margin-top:20px}.favorites-empty{grid-column:1/-1;text-align:center;padding:35px 15px;color:var(--muted);background:#fff;border-radius:10px}
 @media(max-width:650px){.favorites-modal{padding:24px 16px}.favorites-modal .customer-favorites-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.favorites-modal .favorite-card>img{height:130px}.favorites-modal .favorite-info{padding:10px}.favorites-modal .favorite-info h3{font-size:15px}}
+
+/* Compact basket icon button with red item-count badge */
+.menu-cart-bar .basket-cart-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#bdbdbd;cursor:pointer;transition:transform .2s ease}
+.menu-cart-bar .basket-cart-btn:hover{background:transparent;color:#999;transform:scale(1.08)}
+.basket-icon{display:block;width:29px;height:29px}
+.menu-cart-bar .basket-cart-btn b{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px;border:1.5px solid #fff;border-radius:50%;background:#e52332;color:#fff;font-size:10px;font-weight:800;line-height:1;margin:0}
+@media(max-width:760px){.menu-cart-bar{justify-content:flex-end}.menu-cart-bar .basket-cart-btn{width:38px;height:38px;min-width:38px}.basket-icon{width:26px;height:26px}.menu-cart-bar .basket-cart-btn b{top:-1px;right:-1px;min-width:18px;height:18px;font-size:9px}}
