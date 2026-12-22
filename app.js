@@ -194,6 +194,18 @@ document.addEventListener("click", event => {
   if (modal) modal.classList.add("show");
 });
 $("search").oninput=renderProducts;
+const heroSearch = $("heroSearch");
+heroSearch.addEventListener("input", () => {
+  $("search").value = heroSearch.value;
+  $("menuModal").classList.add("show");
+  renderProducts();
+});
+$("heroSearchForm").addEventListener("submit", event => {
+  event.preventDefault();
+  $("search").value = heroSearch.value;
+  $("menuModal").classList.add("show");
+  renderProducts();
+});
 $("menuOpen").onclick=()=>$("menuModal").classList.add("show");
 $("heroMenuOpen").onclick=()=>$("menuModal").classList.add("show");
 $("trackOpen").onclick=()=>$("trackModal").classList.add("show");
