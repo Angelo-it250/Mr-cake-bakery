@@ -85,3 +85,102 @@
 .payment-number{display:block;font-size:23px;letter-spacing:1px;color:#6b2d25;margin:8px 0}
 .payment-instructions label{display:block;font-size:12px;font-weight:700;margin-top:12px}
 .payment-instructions input{display:block;margin-top:6px}
+
+
+/* Clean customer-site layout refresh */
+:root{scroll-padding-top:100px}
+body{line-height:1.55}
+.topbar{min-height:82px;height:auto;padding:10px clamp(16px,5vw,7%);gap:18px}
+.brand{flex:0 0 auto;gap:12px}
+.brand .logo{width:58px;height:58px;flex:0 0 58px}
+.brand-copy{display:flex;flex-direction:column;line-height:1.25}
+.brand-copy small{margin-top:4px;letter-spacing:1.1px}
+.topbar nav{justify-content:flex-end;gap:clamp(10px,1.8vw,24px);flex-wrap:wrap}
+.topbar nav a{white-space:nowrap;transition:color .2s ease}
+.topbar nav a:hover{color:#b47750}
+.cart-btn{white-space:nowrap;box-shadow:0 5px 14px #6b2d2520}
+.hero{min-height:470px;padding:clamp(42px,6vw,70px) clamp(22px,8vw,9%);gap:clamp(24px,5vw,55px)}
+.hero-copy{max-width:560px}
+.hero h1{letter-spacing:-.7px}
+.hero-art{min-width:0}
+main{max-width:1240px;padding:clamp(44px,6vw,72px) clamp(16px,3vw,30px)}
+.special-offers-section{margin:0 0 76px;padding:28px 0 8px}
+.special-offers-section .intro h2,.intro h2{margin-bottom:10px}
+.special-offers-grid{align-items:stretch}
+.special-offer-card{height:100%;transition:transform .2s ease,box-shadow .2s ease}
+.special-offer-card:hover,.product:hover{transform:translateY(-3px);box-shadow:0 14px 34px #43251a14}
+#menu{scroll-margin-top:105px}
+.toolbar{position:relative;margin:28px 0 24px;padding:14px;background:#fff;border:1px solid #eee2da;border-radius:12px}
+.filters{gap:9px}
+.filter{font-weight:600;transition:background .2s ease,color .2s ease}
+#search{border-radius:30px;min-height:42px}
+.products{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.product{border:1px solid #f0e5de;transition:transform .2s ease,box-shadow .2s ease;display:flex;flex-direction:column}
+.product img{height:205px}
+.product-info{display:flex;flex:1;flex-direction:column}
+.product-info p{min-height:44px}
+.product-bottom{margin-top:auto;padding-top:15px}
+.add{transition:background .2s ease,color .2s ease}
+.add:hover{background:var(--wine);color:#fff}
+.tracking,.reviews-section,.about{scroll-margin-top:105px}
+.tracking{margin:78px 0 70px;box-shadow:0 8px 30px #43251a08}
+.reviews-section{padding:42px;background:#fff;border:1px solid #eaded5;border-radius:14px;margin:70px 0}
+.reviews-heading{text-align:center}
+.reviews-heading h2{font:800 36px/1.15 'Playfair Display',serif;color:var(--wine);margin:10px 0}
+.reviews-heading>p:last-child{color:var(--muted)}
+.review-form{max-width:650px;margin:25px auto;padding:24px;background:var(--cream);border:1px solid #f0e5de;border-radius:10px}
+.review-form label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px}
+.review-form textarea{min-height:110px;resize:vertical}
+.approved-reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:25px}
+.review-card{padding:18px;background:#fffaf5;border:1px solid #eee2da;border-radius:10px}
+.review-card p{color:var(--ink);font-size:14px;line-height:1.7}
+.review-card small{color:var(--muted)}
+.review-stars{color:var(--gold);letter-spacing:2px}
+.about{margin-top:76px}
+.custom-cake-box{padding:0 16px 14px}
+.custom-cake-box summary{cursor:pointer;list-style:none;color:var(--wine);font-weight:700;padding:15px 0}
+.custom-cake-box summary::-webkit-details-marker{display:none}
+.custom-cake-box summary:after{content:"+";float:right;font-size:20px;line-height:1}
+.custom-cake-box[open] summary:after{content:"−"}
+.custom-cake-box summary span{font-size:11px;color:var(--muted);font-weight:500}
+.payment-instructions{margin:18px 0;padding:17px;background:#fff;border:1px solid #ead3c5;border-radius:9px}
+.payment-instructions h3{margin:0 0 8px;color:var(--wine);font:700 19px 'Playfair Display',serif}
+.payment-number{display:block;font-size:22px;letter-spacing:1px;color:var(--wine);margin:8px 0}
+.modal{width:min(560px,100%);padding:28px}
+.modal>h2{padding-right:28px}
+#checkout{min-height:48px}
+footer{margin-top:0}
+@media(max-width:980px){
+  .products{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .approved-reviews{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .topbar{padding:9px 14px;display:flex;flex-wrap:wrap;gap:5px}
+  .brand{width:100%;justify-content:center}
+  .brand .logo{width:48px;height:48px;flex-basis:48px}
+  .topbar nav{width:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;gap:17px;padding:5px 2px 8px;scrollbar-width:thin}
+  .topbar nav a{display:block;font-size:12px;flex:0 0 auto}
+  .topbar nav .cart-btn{margin-left:auto;flex:0 0 auto;padding:9px 13px}
+  .hero{min-height:0}
+  .hero-art{height:245px}
+  .hero-photo{height:220px}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reviews-section{padding:25px 16px;margin:48px 0}
+  .approved-reviews{grid-template-columns:1fr}
+  .review-form{padding:17px}
+  .tracking{margin:48px 0}
+}
+@media(max-width:420px){
+  .brand{font-size:15px}
+  .topbar nav{gap:13px}
+  .topbar nav a{font-size:11px}
+  .products{gap:11px}
+  .product img{height:132px}
+  .product-info h3{font-size:16px}
+  .product-info p{min-height:48px}
+  .product-bottom{align-items:flex-start;gap:7px;flex-direction:column}
+  .add{width:100%}
+  .special-offer-card{min-height:150px}
+  .special-offer-content{padding:12px}
+  .modal{padding:23px 17px}
+}
