@@ -137,3 +137,10 @@
 .favorite-bottom .add{padding:9px 13px}
 @media(max-width:980px){.customer-favorites-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.customer-favorites-section{margin-bottom:45px}.favorites-heading h2{font-size:29px}.customer-favorites-grid{gap:11px}.favorite-card>img{height:135px}.favorite-info{padding:11px}.favorite-info h3{font-size:16px}.favorite-bottom{align-items:stretch;flex-direction:column}.favorite-bottom .add{width:100%}}
+
+/* Heart-shaped Customer Favorites shortcut in the top navigation */
+.favorites-nav-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;height:38px;padding:0 10px;border:1px solid #f0d8d5;border-radius:22px;background:#fff7f6;color:#b8324a;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.favorites-nav-btn:hover{background:#ffe9eb;transform:translateY(-1px)}
+.favorites-heart{font-size:20px;line-height:1}
+.favorites-nav-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b8324a;color:#fff;font-size:11px;font-weight:800;line-height:1}
+@media(max-width:760px){.favorites-nav-btn{height:32px;min-width:42px;padding:0 8px}.favorites-heart{font-size:18px}.favorites-nav-count{min-width:17px;height:17px;font-size:10px}}
