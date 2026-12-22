@@ -22,6 +22,8 @@
 <label>Category<select id="productCategory"><option value="Cakes">Cakes</option><option value="Snacks">Snacks</option><option value="Soft Drinks">Soft Drinks</option></select></label>
 <label>Price (RWF)<input id="productPrice" type="number" min="0" step="1" required></label>
 <label>Product photo<input id="productImage" type="file" accept="image/*"></label>
+<label>Additional photos (up to 4 more)<input id="productGallery" type="file" accept="image/*" multiple></label>
+<div id="productGalleryPreview" class="product-gallery-preview wide"></div>
 <label class="wide">Description<textarea id="productDescription" rows="3"></textarea></label>
 <label class="check"><input id="productAvailable" type="checkbox" checked> Available to customers</label>
 <div class="wide actions"><button class="primary" type="submit">Save product</button><button id="cancelProduct" class="secondary" type="button">Cancel</button><span id="productMessage" class="message"></span></div>
