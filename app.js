@@ -148,8 +148,13 @@ $("checkout").onclick = async () => {
     otherNotes ? "Other details: " + otherNotes : ""
   ].filter(Boolean).join("\n");
 
+  const paymentReference = $("paymentReference").value.trim();
+
   if (!name || !phone) {
     return alert("Please enter your name and phone number.");
+  }
+  if (!paymentReference) {
+    return alert("Please enter your MTN MoMo transaction ID after paying.");
   }
 
   const checkoutButton = $("checkout");
@@ -163,6 +168,8 @@ $("checkout").onclick = async () => {
       body: {
         customer_name: name,
         phone: phone,
+        payment_method: "MTN MoMo",
+        payment_reference: paymentReference,
         notes: notes,
         items: cart.map(item => ({
           product_id: item.id,
@@ -182,6 +189,7 @@ $("checkout").onclick = async () => {
     renderCart();
     $("customerName").value = "";
     $("customerPhone").value = "";
+    $("paymentReference").value = "";
     $("orderNotes").value = "";
     ["cakeOccasion", "cakeSize", "cakeFlavor", "cakeDesign", "cakeMessage", "cakeDate", "cakeTime"].forEach(id => { $(id).value = ""; });
 
