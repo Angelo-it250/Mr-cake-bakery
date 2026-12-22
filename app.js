@@ -46,14 +46,14 @@ function renderProducts() {
   );
 
   $("products").innerHTML = list.map(p => {
-    const gallery = [p.image, ...(p.images || [])].filter(Boolean).slice(0,5);
+    const gallery = [p.image || "https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery", ...(p.images || [])].filter(Boolean).slice(0,5);
     const thumbs = gallery.length > 1
       ? '<div class="product-gallery-thumbs" aria-label="More photos of ' + esc(p.name) + '">' +
         gallery.map((url,index) => '<button type="button" class="product-gallery-thumb ' + (index===0 ? "active" : "") + '" data-gallery-product="' + esc(p.id) + '" data-gallery-index="' + index + '" aria-label="Show photo ' + (index+1) + '"><img src="' + esc(url) + '" alt=""></button>').join("") +
         '</div>'
       : "";
     return '<article class="product">' +
-      '<img class="product-main-image" data-main-image="' + esc(p.id) + '" src="' + esc(gallery[0] || "") + '" alt="' + esc(p.name) + '" onerror="this.src=\\'https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery\\'">' +
+      '<img class="product-main-image" data-main-image="' + esc(p.id) + '" src="' + esc(gallery[0] || "") + '" alt="' + esc(p.name) + '">' +
       thumbs +
       '<div class="product-info"><small>' + esc(p.category) + '</small><h3>' + esc(p.name) + '</h3><p>' + esc(p.desc || "Freshly prepared for you.") + '</p>' +
       '<div class="product-bottom"><span class="price">' +
