@@ -106,3 +106,9 @@
 .hero-search button{border:0;border-radius:999px;background:var(--wine);color:#fff;padding:11px 19px;font-weight:700;cursor:pointer}
 .hero-search button:hover{background:#4e211c}
 @media(max-width:760px){.hero-search{width:100%;max-width:100%}.hero-search button{padding:10px 15px}}
+
+/* Admin-managed customer announcement bar */
+.announcement-bar{min-height:42px;padding:9px 18px;display:flex;align-items:center;justify-content:center;gap:10px;background:#ff7900;color:#fff;text-align:center;font-size:14px;font-weight:700;line-height:1.45}
+.announcement-bar[hidden]{display:none}
+.announcement-icon{font-size:18px;line-height:1}
+@media(max-width:520px){.announcement-bar{font-size:12px;padding:9px 12px;gap:7px}}
