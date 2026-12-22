@@ -56,3 +56,5 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ead7cc;border-color:#
 .offer-admin-card .order-info{flex:1;min-width:0}
 .offer-admin-card p{font-size:12px;color:var(--muted);margin:8px 0 0}
 @media(max-width:650px){.offer-admin-card{flex-direction:column}.offer-admin-card .item-actions{width:100%}}
+
+.product-gallery-preview{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}.gallery-preview-item{width:94px;padding:6px;background:#fff;border:1px solid #eadfd8;border-radius:9px}.gallery-preview-item img{width:100%;height:72px;object-fit:cover;border-radius:6px}.gallery-preview-item small{display:block;font-size:10px;text-align:center}.gallery-preview-item button{width:100%;margin-top:5px;border:0;border-radius:5px;padding:5px;background:#fae8e5;color:#9c3028;font-size:10px;cursor:pointer}.gallery-main-tag{display:block;text-align:center;font-size:10px;color:var(--wine);font-weight:700}.gallery-empty{font-size:12px;color:var(--muted)}
