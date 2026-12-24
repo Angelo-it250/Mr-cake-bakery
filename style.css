@@ -168,7 +168,3 @@
 .home-cake-dot{width:8px;height:8px;padding:0;border:1px solid #fff;border-radius:50%;background:#ffffff80;cursor:pointer}
 .home-cake-dot.active{background:#fff;transform:scale(1.25)}
 
-
-/* Keep every featured cake fully visible, even when uploaded photos have different proportions */
-.hero-photo{background:#f4e7df!important}
-.hero-photo>img{object-fit:contain;padding:10px;background:#f4e7df}
