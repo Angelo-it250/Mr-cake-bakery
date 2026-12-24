@@ -157,3 +157,13 @@
 @media(max-width:760px){.menu-cart-bar{justify-content:flex-end}.menu-cart-bar .basket-cart-btn{width:38px;height:38px;min-width:38px}.basket-icon{width:26px;height:26px}.menu-cart-bar .basket-cart-btn b{top:-1px;right:-1px;min-width:18px;height:18px;font-size:9px}}
 
 .footer-whatsapp .whatsapp-icon{width:15px;height:15px;flex:0 0 15px;display:block}
+
+
+/* Home featured cake slider — preserves the existing hero layout and styling */
+.hero-photo{overflow:hidden;background:#f4e7df;isolation:isolate}
+.hero-photo>img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease}
+.home-cake-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:#fffE;color:var(--wine);font-size:25px;line-height:1;cursor:pointer;box-shadow:0 3px 12px #43251a25}
+.home-cake-prev{left:12px}.home-cake-next{right:12px}
+.home-cake-dots{position:absolute;z-index:2;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:7px}
+.home-cake-dot{width:8px;height:8px;padding:0;border:1px solid #fff;border-radius:50%;background:#ffffff80;cursor:pointer}
+.home-cake-dot.active{background:#fff;transform:scale(1.25)}
