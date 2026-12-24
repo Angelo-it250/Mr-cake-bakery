@@ -31,7 +31,7 @@
 </form>
 <div id="productsList" class="list"></div>
 </section>
-<section id="ordersView" class="panel" hidden><div class="panel-head"><div><h2>Customer orders</h2><p>Orders saved in the Supabase database appear here.</p></div><button id="refreshOrders" class="secondary">Refresh</button></div><div id="ordersList" class="list"></div></section>
+<section id="ordersView" class="panel" hidden><div class="panel-head"><div><h2>Customer orders</h2><p>Orders saved in the Supabase database appear here.</p></div><button id="refreshOrders" class="secondary">Refresh</button></div><label class="order-search-label">Search orders<input id="orderSearch" type="search" placeholder="Search by customer name, phone or email…"></label><p id="orderSearchCount" class="message" aria-live="polite"></p><div id="ordersList" class="list"></div></section>
 <section id="reviewsView" class="panel" hidden><div class="panel-head"><div><h2>Customer reviews</h2><p>Approve reviews before they appear on the customer website.</p></div><button id="refreshReviews" class="secondary" type="button">Refresh</button></div><div id="reviewsList" class="list"></div></section>
 <section id="offersView" class="panel" hidden>
 <div class="panel-head"><div><h2>Special Offers</h2><p>Create promotions, discounts and a Product of the Week. Offers stop showing automatically after their end date.</p></div><button id="newOffer" class="primary" type="button">+ Add offer</button></div>
