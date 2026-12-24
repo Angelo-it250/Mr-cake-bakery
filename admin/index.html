@@ -20,7 +20,8 @@
 <input id="productId" type="hidden">
 <label>Product name<input id="productName" required maxlength="100"></label>
 <label>Category<select id="productCategory"><option value="Cakes">Cakes</option><option value="Snacks">Snacks</option><option value="Soft Drinks">Soft Drinks</option></select></label>
-<label>Starting Price (RWF)<input id="productPrice" type="number" min="0" step="1" required><small>Enter the starting price used for cart calculations.</small></label>
+<label>Starting Price (RWF)<input id="productPrice" type="number" min="0" step="1" required><small>Enter the base price used when no options are selected.</small></label>
+<label class="wide">Price options (optional)<textarea id="productPriceOptions" rows="4" placeholder="Small - 10000&#10;Medium - 15000&#10;Large - 20000"></textarea><small>Enter one option per line using: Name - Price. Example: Small - 10000</small></label>
 <label>Product photo<input id="productImage" type="file" accept="image/*"></label>
 <label>Additional photos (up to 4 more)<input id="productGallery" type="file" accept="image/*" multiple></label>
 <div id="productGalleryPreview" class="product-gallery-preview wide"></div>
