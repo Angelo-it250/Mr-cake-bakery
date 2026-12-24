@@ -230,18 +230,23 @@ async function deleteProduct(id) {
 }
 function applyOrderSearch() {
   const input = $("orderSearch");
-  if (!input) return;
+  const statusFilter = $("orderStatusFilter");
+  if (!input || !statusFilter) return;
   const query = input.value.trim().toLowerCase();
+  const selectedStatus = statusFilter.value;
   const cards = Array.from(document.querySelectorAll("#ordersList .order-card"));
   let visible = 0;
   cards.forEach(card => {
-    const matches = !query || (card.dataset.search || "").includes(query);
+    const matchesSearch = !query || (card.dataset.search || "").includes(query);
+    const matchesStatus = selectedStatus === "all" || card.dataset.statusFilter === selectedStatus;
+    const matches = matchesSearch && matchesStatus;
     card.hidden = !matches;
     if (matches) visible++;
   });
-  $("orderSearchCount").textContent = query ? `${visible} of ${cards.length} orders found` : `${cards.length} orders`;
+  $("orderSearchCount").textContent = `${visible} of ${cards.length} orders shown`;
 }
 $("orderSearch").addEventListener("input", applyOrderSearch);
+$("orderStatusFilter").addEventListener("change", applyOrderSearch);
 
 async function loadOrders() {
   message("globalMessage", "");
@@ -286,7 +291,7 @@ async function loadOrders() {
       ? lines.map(item => `<div class="order-line"><span>${safe(item.product_name)}${item.price_option ? ` · ${safe(item.price_option)}` : ""} × ${Number(item.quantity)}<small style="display:block">Unit price: ${money(item.unit_price)}</small></span><span>${money(item.subtotal)}</span></div>`).join("")
       : '<p class="no-order-lines">No item details found for this order.</p>';
 
-    return `<article class="item order-card" data-search="${safe([o.customer_name,o.phone,o.email].filter(Boolean).join(" ").toLowerCase())}">
+    return `<article class="item order-card" data-status-filter="${safe(String(o.status || "pending").toLowerCase())}" data-search="${safe([o.customer_name,o.phone,o.email].filter(Boolean).join(" ").toLowerCase())}">
       <div class="order-info">
         <strong>${safe(o.customer_name)} · ${money(o.total_amount)}</strong>
         <small>${safe(o.phone)} · ${safe(o.email || "")}${o.delivery_address ? `<br>Delivery: ${safe(o.delivery_address)}` : ""}${o.notes ? `<br>Notes / custom cake details: ${safe(o.notes)}` : ""}<br>${new Date(o.created_at).toLocaleString()}</small>
