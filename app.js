@@ -189,6 +189,14 @@ function renderProducts() {
 
   $("products").innerHTML = list.map(p => {
     const gallery = [p.image || "https://placehold.co/600x400/f4e7df/6b2d25?text=Mr+Cake+Bakery", ...(p.images || [])].filter(Boolean).slice(0,5);
+    const priceOptions = Array.isArray(p.priceOptions) ? p.priceOptions : [];
+    const initialPrice = priceOptions.length ? Number(priceOptions[0].price) : p.price;
+    const initialDiscount = discountForProduct(p.id, initialPrice);
+    const priceChoice = priceOptions.length
+      ? '<label class="product-price-options">Choose price <select data-price-select="' + esc(p.id) + '">' +
+        priceOptions.map((option, index) => '<option value="' + index + '">' + esc(option.label) + ' — ' + money(option.price) + '</option>').join("") +
+        '</select></label>'
+      : "";
     const thumbs = gallery.length > 1
       ? '<div class="product-gallery-thumbs" aria-label="More photos of ' + esc(p.name) + '">' +
         gallery.map((url,index) => '<button type="button" class="product-gallery-thumb ' + (index===0 ? "active" : "") + '" data-gallery-product="' + esc(p.id) + '" data-gallery-index="' + index + '" aria-label="Show photo ' + (index+1) + '"><img src="' + esc(url) + '" alt=""></button>').join("") +
@@ -198,8 +206,9 @@ function renderProducts() {
       '<img class="product-main-image" data-main-image="' + esc(p.id) + '" src="' + esc(gallery[0] || "") + '" alt="' + esc(p.name) + '">' +
       thumbs +
       '<div class="product-info"><small>' + esc(p.category) + '</small><h3>' + esc(p.name) + '</h3><p>' + esc(p.desc || "Freshly prepared for you.") + '</p>' +
-      '<div class="product-bottom"><span class="price">' +
-      (discountForProduct(p.id,p.price).amount > 0 ? '<del>' + money(p.price) + '</del> <strong>' + money(discountForProduct(p.id,p.price).price) + '</strong>' : money(p.price)) +
+      priceChoice +
+      '<div class="product-bottom"><span class="price product-selected-price">' +
+      (initialDiscount.amount > 0 ? '<del>' + money(initialPrice) + '</del> <strong>' + money(initialDiscount.price) + '</strong>' : money(initialPrice)) +
       '</span><button class="add" data-add="' + esc(p.id) + '">+ Add</button></div></div></article>';
   }).join("") || "<p>No products found.</p>";
 
@@ -228,7 +237,24 @@ function renderProducts() {
       button.parentElement.querySelectorAll(".product-gallery-thumb").forEach(item => item.classList.toggle("active", item === button));
     };
   });
-  document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => add(b.dataset.add));
+  document.querySelectorAll("[data-price-select]").forEach(select => {
+    select.onchange = () => {
+      const product = products.find(item => String(item.id) === select.dataset.priceSelect);
+      const card = select.closest(".product");
+      const display = card && card.querySelector(".product-selected-price");
+      const option = product?.priceOptions?.[Number(select.value)];
+      if (!product || !display || !option) return;
+      const discount = discountForProduct(product.id, Number(option.price));
+      display.innerHTML = discount.amount > 0
+        ? '<del>' + money(option.price) + '</del> <strong>' + money(discount.price) + '</strong>'
+        : money(option.price);
+    };
+  });
+  document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+    const card = b.closest(".product");
+    const select = card?.querySelector("[data-price-select]");
+    add(b.dataset.add, select ? Number(select.value) : null);
+  });
 }
 
 const favoritesOpenButton = $("favoritesOpen");
@@ -303,19 +329,45 @@ async function loadProducts() {
     price: Number(p.price),
     desc: p.description || "",
     image: p.image_url || "",
-    images: Array.isArray(p.image_urls) ? p.image_urls : []
+    images: Array.isArray(p.image_urls) ? p.image_urls : [],
+    priceOptions: Array.isArray(p.price_options) ? p.price_options.filter(option =>
+      option && typeof option.label === "string" && Number.isFinite(Number(option.price)) && Number(option.price) > 0
+    ) : []
   }));
 
   renderProducts();
   loadCustomerFavorites();
 }
 
-function add(id) {
-  let p = products.find(x => String(x.id) === String(id));
+function add(id, optionIndex = null) {
+  const p = products.find(x => String(x.id) === String(id));
   if (!p) return;
 
-  let line = cart.find(x => String(x.id) === String(id));
-  line ? line.qty++ : cart.push({...p, qty:1});
+  const options = Array.isArray(p.priceOptions) ? p.priceOptions : [];
+  const selectedOption = options.length
+    ? options[optionIndex === null ? 0 : optionIndex]
+    : null;
+
+  if (options.length && !selectedOption) return;
+
+  const selectedPrice = selectedOption ? Number(selectedOption.price) : Number(p.price);
+  const selectedLabel = selectedOption ? selectedOption.label : null;
+
+  const line = cart.find(x =>
+    String(x.id) === String(id) &&
+    (x.priceOption || null) === selectedLabel
+  );
+
+  if (line) {
+    line.qty++;
+  } else {
+    cart.push({
+      ...p,
+      price: selectedPrice,
+      priceOption: selectedLabel,
+      qty: 1
+    });
+  }
 
   renderCart();
 }
@@ -323,18 +375,19 @@ function add(id) {
 function renderCart() {
   $("cartCount").textContent = cart.reduce((a,x)=>a+x.qty,0);
   const total = cart.reduce((sum,item) => sum + discountForProduct(item.id,item.price).price * item.qty,0);
-  $("cartItems").innerHTML = cart.map(item => {
+  $("cartItems").innerHTML = cart.map((item, index) => {
     const discount = discountForProduct(item.id,item.price);
     const lineTotal = discount.price * item.qty;
     const priceText = discount.amount > 0
       ? '<del>' + money(item.price * item.qty) + '</del> <strong>' + money(lineTotal) + '</strong><small class="cart-discount-note">Discount applied: ' + money(discount.amount * item.qty) + '</small>'
       : money(lineTotal);
-    return '<div class="cart-row"><span>' + esc(item.name) + ' × ' + item.qty + '</span><strong>' + priceText + ' <button data-remove="' + esc(item.id) + '">Remove</button></strong></div>';
+    const optionText = item.priceOption ? ' <small class="cart-option-label">' + esc(item.priceOption) + '</small>' : '';
+    return '<div class="cart-row"><span>' + esc(item.name) + optionText + ' × ' + item.qty + '</span><strong>' + priceText + ' <button data-remove-index="' + index + '">Remove</button></strong></div>';
   }).join("") || "<p>Your cart is empty.</p>";
   $("cartTotal").textContent = "Total: " + money(total);
-  document.querySelectorAll("[data-remove]").forEach(b=>{
+  document.querySelectorAll("[data-remove-index]").forEach(b=>{
     b.onclick=()=>{
-      cart=cart.filter(x=>String(x.id)!==String(b.dataset.remove));
+      cart.splice(Number(b.dataset.removeIndex), 1);
       renderCart();
     };
   });
@@ -407,7 +460,8 @@ $("checkout").onclick = async () => {
         notes: notes,
         items: cart.map(item => ({
           product_id: item.id,
-          quantity: item.qty
+          quantity: item.qty,
+          price_option: item.priceOption || null
         }))
       }
     });
