@@ -385,6 +385,12 @@ async function loadOrders() {
     };
   });
 }
+$("toggleOrderOverview").onclick = () => {
+  const overview = $("orderOverview");
+  overview.hidden = !overview.hidden;
+  $("toggleOrderOverview").setAttribute("aria-expanded", String(!overview.hidden));
+  $("toggleOrderOverview").textContent = overview.hidden ? "Order Overview" : "Hide Overview";
+};
 $("refreshOrders").onclick = async () => {
   const button = $("refreshOrders");
   if (button.disabled) return;
