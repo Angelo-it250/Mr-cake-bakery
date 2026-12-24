@@ -336,6 +336,7 @@ async function loadProducts() {
   }));
 
   renderProducts();
+  setupHomeCakeSlider();
   loadCustomerFavorites();
 }
 
@@ -792,3 +793,65 @@ loadAnnouncement();
 setInterval(loadAnnouncement, 15000);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));
 image:"wedding-cake-photo.webp"
+
+
+/* Featured cake slider on the home page. Uses the cake photos managed in Admin. */
+let homeCakeSlides = [];
+let homeCakeSlideIndex = 0;
+let homeCakeSlideTimer = null;
+
+function showHomeCakeSlide(index) {
+  const image = $("homeCakeSlideImage");
+  const dots = $("homeCakeDots");
+  if (!image || !homeCakeSlides.length) return;
+  homeCakeSlideIndex = (index + homeCakeSlides.length) % homeCakeSlides.length;
+  const slide = homeCakeSlides[homeCakeSlideIndex];
+  image.style.opacity = "0.35";
+  image.onload = () => { image.style.opacity = "1"; };
+  image.src = slide.src;
+  image.alt = slide.alt;
+  if (dots) {
+    dots.innerHTML = homeCakeSlides.map((item, i) =>
+      '<button type="button" class="home-cake-dot ' + (i === homeCakeSlideIndex ? 'active' : '') + '" data-home-cake-dot="' + i + '" aria-label="Show cake ' + (i + 1) + '" aria-current="' + (i === homeCakeSlideIndex ? 'true' : 'false') + '"></button>'
+    ).join("");
+    dots.querySelectorAll("[data-home-cake-dot]").forEach(button => {
+      button.addEventListener("click", () => {
+        showHomeCakeSlide(Number(button.dataset.homeCakeDot));
+        restartHomeCakeSlider();
+      });
+    });
+  }
+}
+
+function restartHomeCakeSlider() {
+  if (homeCakeSlideTimer) clearInterval(homeCakeSlideTimer);
+  if (homeCakeSlides.length > 1) {
+    homeCakeSlideTimer = setInterval(() => showHomeCakeSlide(homeCakeSlideIndex + 1), 4500);
+  }
+}
+
+function setupHomeCakeSlider() {
+  const slider = $("homeCakeSlider");
+  if (!slider) return;
+  const seen = new Set();
+  homeCakeSlides = products
+    .filter(product => String(product.category).toLowerCase() === "cakes")
+    .flatMap(product => [product.image, ...(product.images || [])]
+      .filter(Boolean)
+      .map(src => ({src, alt: product.name})))
+    .filter(slide => {
+      if (seen.has(slide.src)) return false;
+      seen.add(slide.src);
+      return true;
+    });
+
+  if (!homeCakeSlides.length) return;
+  const multiple = homeCakeSlides.length > 1;
+  $("homeCakePrev").hidden = !multiple;
+  $("homeCakeNext").hidden = !multiple;
+  $("homeCakeDots").hidden = !multiple;
+  $("homeCakePrev").onclick = () => { showHomeCakeSlide(homeCakeSlideIndex - 1); restartHomeCakeSlider(); };
+  $("homeCakeNext").onclick = () => { showHomeCakeSlide(homeCakeSlideIndex + 1); restartHomeCakeSlider(); };
+  showHomeCakeSlide(0);
+  restartHomeCakeSlider();
+}
