@@ -247,7 +247,7 @@ async function loadOrders() {
   if (orderIds.length) {
     const { data: orderItems, error: itemsError } = await db
       .from("order_items")
-      .select("order_id, product_name, quantity, unit_price, subtotal")
+      .select("order_id, product_name, price_option, quantity, unit_price, subtotal")
       .in("order_id", orderIds);
 
     if (itemsError) {
@@ -263,7 +263,7 @@ async function loadOrders() {
   $("ordersList").innerHTML = orderRows.map(o => {
     const lines = itemsByOrder[o.id] || [];
     const linesHtml = lines.length
-      ? lines.map(item => `<div class="order-line"><span>${safe(item.product_name)} × ${Number(item.quantity)}</span><span>${money(item.subtotal)}</span></div>`).join("")
+      ? lines.map(item => `<div class="order-line"><span>${safe(item.product_name)}${item.price_option ? ` · ${safe(item.price_option)}` : ""} × ${Number(item.quantity)}<small style="display:block">Unit price: ${money(item.unit_price)}</small></span><span>${money(item.subtotal)}</span></div>`).join("")
       : '<p class="no-order-lines">No item details found for this order.</p>';
 
     return `<article class="item order-card">
