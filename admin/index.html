@@ -20,11 +20,11 @@
 <input id="productId" type="hidden">
 <label>Product name<input id="productName" required maxlength="100"></label>
 <label>Category<select id="productCategory"><option value="Cakes">Cakes</option><option value="Snacks">Snacks</option><option value="Soft Drinks">Soft Drinks</option></select></label>
-<label>Price (RWF)<input id="productPrice" type="number" min="0" step="1" required></label>
+<label>Starting Price (RWF)<input id="productPrice" type="number" min="0" step="1" required><small>Enter the starting price used for cart calculations.</small></label>
 <label>Product photo<input id="productImage" type="file" accept="image/*"></label>
 <label>Additional photos (up to 4 more)<input id="productGallery" type="file" accept="image/*" multiple></label>
 <div id="productGalleryPreview" class="product-gallery-preview wide"></div>
-<label class="wide">Description<textarea id="productDescription" rows="3"></textarea></label>
+<label class="wide">Description<textarea id="productDescription" rows="3" placeholder="Example: Birthday cakes start from 10,000 RWF. Other prices depend on size and design."></textarea><small class="wide">Use this space to tell customers when other sizes, designs or prices are available.</small></label>
 <label class="check"><input id="productAvailable" type="checkbox" checked> Available to customers</label>
 <div class="wide actions"><button class="primary" type="submit">Save product</button><button id="cancelProduct" class="secondary" type="button">Cancel</button><span id="productMessage" class="message"></span></div>
 </form>
