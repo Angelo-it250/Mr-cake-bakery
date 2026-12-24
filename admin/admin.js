@@ -390,6 +390,12 @@ async function loadOrders() {
     };
   });
 }
+$("toggleOrderFilter").onclick = () => {
+  const panel = $("orderFilterPanel");
+  panel.hidden = !panel.hidden;
+  $("toggleOrderFilter").setAttribute("aria-expanded", String(!panel.hidden));
+  $("toggleOrderFilter").textContent = panel.hidden ? "Filter Orders" : "Hide Filters";
+};
 $("toggleOrderOverview").onclick = () => {
   const overview = $("orderOverview");
   overview.hidden = !overview.hidden;
