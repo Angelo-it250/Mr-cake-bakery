@@ -77,3 +77,9 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ead7cc;border-color:#
 .order-tools{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:15px;margin:0 0 12px;border:1px solid #eadfd8;border-radius:10px;background:#fdf9f6}
 .order-tools label{margin:0}
 @media(max-width:650px){.order-head-actions{width:100%}.order-head-actions button{flex:1}.order-tools{grid-template-columns:1fr}}
+
+
+/* Compact Orders action buttons */
+.order-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.order-head-actions button{width:auto!important;flex:0 0 auto;padding:8px 12px;font-size:11px;line-height:1.2;border-radius:7px;white-space:nowrap}
+@media(max-width:760px){.order-head-actions{width:100%;justify-content:flex-start}.order-head-actions button{flex:0 0 auto;width:auto!important}}
