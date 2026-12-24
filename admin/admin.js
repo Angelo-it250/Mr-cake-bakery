@@ -275,6 +275,11 @@ async function loadOrders() {
   }
 
   $("orderCount").textContent = orderRows.length;
+  $("summaryTotalOrders").textContent = orderRows.length.toLocaleString("en-US");
+  $("summaryPendingOrders").textContent = orderRows.filter(o => String(o.status || "pending").toLowerCase() === "pending").length.toLocaleString("en-US");
+  $("summaryDeliveredOrders").textContent = orderRows.filter(o => String(o.status || "").toLowerCase() === "delivered").length.toLocaleString("en-US");
+  const paidSales = orderRows.filter(o => String(o.payment_status || "").toLowerCase() === "paid").reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
+  $("summaryPaidSales").textContent = money(paidSales);
   $("ordersList").innerHTML = orderRows.map(o => {
     const lines = itemsByOrder[o.id] || [];
     const linesHtml = lines.length
