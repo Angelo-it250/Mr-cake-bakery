@@ -157,6 +157,7 @@ function editProduct(id) {
   const p = products.find(x => x.id === id); if (!p) return;
   $("productForm").hidden = false; $("productId").value = p.id; $("productName").value = p.name;
   $("productCategory").value = p.category; $("productPrice").value = p.price;
+  $("productPriceOptions").value = (Array.isArray(p.price_options) ? p.price_options : []).map(option => option.label + " - " + option.price).join("\n");
   $("productDescription").value = p.description || ""; $("productAvailable").checked = p.available;
   $("productImage").value = ""; $("productGallery").value = "";
   currentImageUrl = p.image_url || "";
@@ -213,7 +214,10 @@ $("productForm").addEventListener("submit", async e => {
     message("productMessage", "Photo upload failed: " + (uploadError.message || uploadError));
     return;
   }
-  const row = { name: $("productName").value.trim(), category: $("productCategory").value, price: Number($("productPrice").value), description: $("productDescription").value.trim(), image_url: currentImageUrl || null, image_urls: currentGalleryUrls, available: $("productAvailable").checked, updated_at: new Date().toISOString() };
+  const priceOptionsText = $("productPriceOptions").value.trim();
+  const priceOptions = priceOptionsText ? priceOptionsText.split("\\n").map(line => { const parts = line.split("-"); const label = parts.slice(0,-1).join("-").trim(); const price = Number(parts[parts.length-1].trim()); return { label, price }; }) : [];
+  if (priceOptions.some(option => !option.label || !Number.isFinite(option.price) || option.price <= 0)) { message("productMessage", "Price options must use one per line: Name - Price (for example Small - 10000)."); return; }
+  const row = { name: $("productName").value.trim(), category: $("productCategory").value, price: Number($("productPrice").value), price_options: priceOptions, description: $("productDescription").value.trim(), image_url: currentImageUrl || null, image_urls: currentGalleryUrls, available: $("productAvailable").checked, updated_at: new Date().toISOString() };
   const result = id ? await db.from("products").update(row).eq("id", id) : await db.from("products").insert(row);
   if (result.error) { message("productMessage", result.error.message); return; }
   message("productMessage", "Product saved."); $("productForm").hidden = true; await loadProducts();
