@@ -70,3 +70,10 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ead7cc;border-color:#
 .overview-card strong{font-size:clamp(17px,2.5vw,24px);color:var(--wine);line-height:1.3}
 .overview-card span{margin-top:5px;font-size:11px;color:var(--muted);font-weight:600}
 @media(max-width:650px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-heading{align-items:flex-start;flex-direction:column}.overview-card{padding:12px}}
+
+
+/* Orders toolbar and collapsible filters */
+.order-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.order-tools{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:15px;margin:0 0 12px;border:1px solid #eadfd8;border-radius:10px;background:#fdf9f6}
+.order-tools label{margin:0}
+@media(max-width:650px){.order-head-actions{width:100%}.order-head-actions button{flex:1}.order-tools{grid-template-columns:1fr}}
