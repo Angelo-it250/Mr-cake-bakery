@@ -5,6 +5,21 @@ const SUPABASE_KEY = "sb_publishable_Jwu2uKSJJFbXhRc1ZFJiRQ_QEoh44Bk";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+
+const DEFAULT_FOOTER_THEME = { background:"#000000", text:"#f8eee8", accent:"#e4ad85" };
+async function loadFooterTheme() {
+  const footer = document.getElementById("site-footer");
+  if (!footer) return;
+  const { data, error } = await db.from("bakery_settings")
+    .select("footer_theme").eq("id",1).maybeSingle();
+  if (error) { console.warn("Footer theme could not be loaded:",error.message); return; }
+  const theme = data?.footer_theme || DEFAULT_FOOTER_THEME;
+  const validColour = value => /^#[0-9a-f]{6}$/i.test(String(value || ""));
+  footer.style.setProperty("--footer-bg", validColour(theme.background) ? theme.background : DEFAULT_FOOTER_THEME.background);
+  footer.style.setProperty("--footer-text", validColour(theme.text) ? theme.text : DEFAULT_FOOTER_THEME.text);
+  footer.style.setProperty("--footer-accent", validColour(theme.accent) ? theme.accent : DEFAULT_FOOTER_THEME.accent);
+}
+
 async function loadAnnouncement() {
   const bar = document.getElementById("announcementBar");
   const text = document.getElementById("announcementText");
@@ -790,7 +805,9 @@ loadApprovedReviews();
 loadReviewStats();
 renderCart();
 loadAnnouncement();
+loadFooterTheme();
 setInterval(loadAnnouncement, 15000);
+setInterval(loadFooterTheme, 60000);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js"));
 image:"wedding-cake-photo.webp"
 
