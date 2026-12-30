@@ -168,3 +168,12 @@
 .home-cake-dot{width:8px;height:8px;padding:0;border:1px solid #fff;border-radius:50%;background:#ffffff80;cursor:pointer}
 .home-cake-dot.active{background:#fff;transform:scale(1.25)}
 
+
+
+/* Footer layout: keep all five sections aligned in one clean row */
+.footer-top{grid-template-columns:1.45fr repeat(4,minmax(0,1fr));gap:clamp(18px,2.5vw,34px);align-items:start}
+.footer-column{min-width:0}
+.footer-column p{margin:0;color:#d5c9c3;font:400 14px/1.65 'DM Sans',sans-serif;text-align:left}
+.footer-column a{line-height:1.55}
+@media(max-width:1050px){.footer-top{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}.footer-brand{grid-column:1/-1;max-width:520px}}
+@media(max-width:600px){.footer-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.footer-brand{grid-column:1/-1}.footer-column{gap:10px}}
