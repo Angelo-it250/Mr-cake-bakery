@@ -177,3 +177,18 @@
 .footer-column a{line-height:1.55}
 @media(max-width:1050px){.footer-top{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}.footer-brand{grid-column:1/-1;max-width:520px}}
 @media(max-width:600px){.footer-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.footer-brand{grid-column:1/-1}.footer-column{gap:10px}}
+
+/* Admin-controlled Footer Theme */
+.site-footer{background:var(--footer-bg,#000000);color:var(--footer-text,#f8eee8)}
+.site-footer .footer-brand p,
+.site-footer .footer-column p{color:var(--footer-text,#f8eee8);opacity:.82}
+.site-footer .footer-column h3,
+.site-footer .footer-logo,
+.site-footer .footer-logo span{color:var(--footer-text,#f8eee8)}
+.site-footer .footer-column a,
+.site-footer .footer-column button,
+.site-footer .footer-bottom{color:var(--footer-text,#f8eee8);opacity:.86}
+.site-footer .footer-column a:hover,
+.site-footer .footer-column button:hover,
+.site-footer .footer-whatsapp{color:var(--footer-accent,#e4ad85)}
+.site-footer .footer-bottom{border-top-color:color-mix(in srgb,var(--footer-text,#f8eee8) 20%,transparent)}
