@@ -610,10 +610,48 @@ $("offerForm").addEventListener("submit", async event => {
   $("offerForm").hidden = true;
   await loadOffers();
 });
+
+const DEFAULT_FOOTER_THEME = { background:"#000000", text:"#f8eee8", accent:"#e4ad85" };
+function readFooterThemeInputs() {
+  return {
+    background: $("footerThemeBackground").value,
+    text: $("footerThemeText").value,
+    accent: $("footerThemeAccent").value
+  };
+}
+function previewFooterTheme(theme=readFooterThemeInputs()) {
+  const preview = $("footerThemePreview");
+  if (!preview) return;
+  preview.style.backgroundColor = theme.background;
+  preview.style.color = theme.text;
+  preview.style.setProperty("--preview-accent", theme.accent);
+}
+function setFooterThemeInputs(theme={}) {
+  $("footerThemeBackground").value = theme.background || DEFAULT_FOOTER_THEME.background;
+  $("footerThemeText").value = theme.text || DEFAULT_FOOTER_THEME.text;
+  $("footerThemeAccent").value = theme.accent || DEFAULT_FOOTER_THEME.accent;
+  previewFooterTheme();
+}
+["footerThemeBackground","footerThemeText","footerThemeAccent"].forEach(id => {
+  $(id).addEventListener("input", () => previewFooterTheme());
+});
+$("footerThemeForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("footerThemeForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+  message("footerThemeMessage","Saving footer theme…");
+  const { error } = await db.from("bakery_settings")
+    .update({ footer_theme: readFooterThemeInputs(), updated_at:new Date().toISOString() })
+    .eq("id",1);
+  button.disabled = false;
+  message("footerThemeMessage", error ? "Could not save footer theme: " + error.message : "Footer theme saved successfully.");
+});
+$("resetFooterTheme").addEventListener("click", () => setFooterThemeInputs(DEFAULT_FOOTER_THEME));
+
 async function loadSettings() {
   const { data, error } = await db.from("bakery_settings").select("*").eq("id", 1).maybeSingle();
   if (error) { message("globalMessage", "Settings: " + error.message); return; }
-  if (data) { $("bakeryName").value = data.bakery_name || "Mr Cake Bakery"; $("whatsapp").value = data.whatsapp_number || ""; $("contactEmail").value = data.contact_email || ""; $("address").value = data.address || ""; $("announcement").value = data.announcement || ""; }
+  if (data) { $("bakeryName").value = data.bakery_name || "Mr Cake Bakery"; $("whatsapp").value = data.whatsapp_number || ""; $("contactEmail").value = data.contact_email || ""; $("address").value = data.address || ""; $("announcement").value = data.announcement || ""; setFooterThemeInputs(data.footer_theme || DEFAULT_FOOTER_THEME); }
 }
 
 $("announcementForm").addEventListener("submit", async e => {
