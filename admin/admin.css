@@ -83,3 +83,11 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ead7cc;border-color:#
 .order-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
 .order-head-actions button{width:auto!important;flex:0 0 auto;padding:8px 12px;font-size:11px;line-height:1.2;border-radius:7px;white-space:nowrap}
 @media(max-width:760px){.order-head-actions{width:100%;justify-content:flex-start}.order-head-actions button{flex:0 0 auto;width:auto!important}}
+
+/* Footer theme controls in Admin Settings */
+.footer-theme-settings{margin:22px 0;padding:20px;border:1px solid #eadfd8;border-radius:12px;background:#fdf9f6}
+.footer-theme-settings>h3{margin:0 0 6px;color:var(--wine)}
+.footer-theme-settings>p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+#footerThemeForm input[type=color]{height:48px;padding:5px;cursor:pointer}
+.footer-theme-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:90px;padding:22px;border-radius:9px;background:#000;color:#f8eee8}
+.footer-theme-preview a{color:var(--preview-accent);text-decoration:underline;font-weight:700}
