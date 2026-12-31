@@ -35,35 +35,31 @@ function urlBase64ToUint8Array(base64String) {
   return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
 }
 
-async function enableAdminAlerts() {
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (AudioContextClass) {
-    adminAudioContext = adminAudioContext || new AudioContextClass();
-    if (adminAudioContext.state === "suspended") await adminAudioContext.resume();
-    playAdminAlarm();
-  }
-
+async function setupAdminPushSubscription({ requestPermission = false, showMessage = true } = {}) {
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    message("globalMessage", "This browser does not support background push notifications.");
-    return;
+    if (showMessage) message("globalMessage", "This browser does not support background push notifications.");
+    return false;
   }
   if (!owner) {
-    message("globalMessage", "Please sign in as the bakery owner first.");
-    return;
+    if (showMessage) message("globalMessage", "Please sign in as the bakery owner first.");
+    return false;
   }
 
   try {
-    const permission = Notification.permission === "granted"
-      ? "granted"
-      : await Notification.requestPermission();
+    let permission = Notification.permission;
+    if (permission !== "granted" && requestPermission && permission !== "denied") {
+      permission = await Notification.requestPermission();
+    }
     if (permission !== "granted") {
-      message("globalMessage", "Allow notifications in your browser to receive new-order alerts.");
-      return;
+      $("enableAdminAlerts").textContent = permission === "denied" ? "Enable notifications in Android settings" : "Enable alerts";
+      $("enableAdminAlerts").disabled = false;
+      if (showMessage) message("globalMessage", "Allow notifications in Chrome/Android settings to receive new-order alerts.");
+      return false;
     }
 
     let registration = await navigator.serviceWorker.getRegistration("/");
     if (!registration) {
-      registration = await navigator.serviceWorker.register("../service-worker.js", { scope: "/" });
+      registration = await navigator.serviceWorker.register("/service-worker.js", { scope: "/" });
     }
     await navigator.serviceWorker.ready;
 
@@ -75,7 +71,6 @@ async function enableAdminAlerts() {
       });
     }
 
-    const subscriptionJson = subscription.toJSON();
     const { error: deleteError } = await db.from("admin_push_subscriptions")
       .delete().eq("endpoint", subscription.endpoint);
     if (deleteError) throw deleteError;
@@ -83,17 +78,31 @@ async function enableAdminAlerts() {
     const { error: saveError } = await db.from("admin_push_subscriptions").insert({
       user_id: owner.id,
       endpoint: subscription.endpoint,
-      subscription: subscriptionJson
+      subscription: subscription.toJSON()
     });
     if (saveError) throw saveError;
 
     $("enableAdminAlerts").textContent = "Push notifications enabled";
     $("enableAdminAlerts").disabled = true;
-    message("globalMessage", "Admin background notifications are enabled on this device.");
+    if (showMessage) message("globalMessage", "Admin background notifications are enabled on this device.");
+    return true;
   } catch (error) {
     console.error("Push subscription setup failed:", error);
-    message("globalMessage", "Could not enable background notifications: " + (error.message || error));
+    $("enableAdminAlerts").textContent = "Retry enabling alerts";
+    $("enableAdminAlerts").disabled = false;
+    if (showMessage) message("globalMessage", "Could not enable background notifications: " + (error.message || error));
+    return false;
   }
+}
+
+async function enableAdminAlerts() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (AudioContextClass) {
+    adminAudioContext = adminAudioContext || new AudioContextClass();
+    if (adminAudioContext.state === "suspended") await adminAudioContext.resume();
+    playAdminAlarm();
+  }
+  await setupAdminPushSubscription({ requestPermission: true, showMessage: true });
 }
 function addAdminNotification(title, detail) {
   adminNotifications.unshift({title,detail,time:new Date().toLocaleTimeString()});
@@ -129,6 +138,12 @@ async function verifyOwner() {
   $("loginView").hidden = true; $("dashboard").hidden = false; $("logout").hidden = false;
   $("adminNotificationBell").hidden = false;
   $("enableAdminAlerts").hidden = false;
+  if ("Notification" in window && Notification.permission === "granted") {
+    setupAdminPushSubscription({ requestPermission: false, showMessage: false });
+  } else {
+    $("enableAdminAlerts").textContent = "Enable alerts";
+    $("enableAdminAlerts").disabled = false;
+  }
   await Promise.all([loadProducts(), loadOrders(), loadReviews(), loadSettings()]);
   await loadOffers();
   if (!orderPollTimer) orderPollTimer = setInterval(loadOrders, 15000);
