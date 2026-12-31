@@ -91,3 +91,50 @@ input:focus,select:focus,textarea:focus{outline:3px solid #ead7cc;border-color:#
 #footerThemeForm input[type=color]{height:48px;padding:5px;cursor:pointer}
 .footer-theme-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:90px;padding:22px;border-radius:9px;background:#000;color:#f8eee8}
 .footer-theme-preview a{color:var(--preview-accent);text-decoration:underline;font-weight:700}
+
+
+/* Settings layout: arrange settings sections in a clean horizontal row */
+#settingsView{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:start;
+  gap:16px;
+}
+#settingsView>h2{grid-column:1/-1}
+#settingsView>.footer-theme-settings,
+#settingsView>#announcementForm,
+#settingsView>#settingsForm{
+  min-width:0;
+  height:100%;
+  margin:0;
+  align-content:start;
+}
+#settingsView>.footer-theme-settings{padding:18px}
+#settingsView>#announcementForm,
+#settingsView>#settingsForm{
+  border:1px solid #eadfd8;
+  border-radius:12px;
+  background:#fdf9f6;
+  padding:18px;
+}
+#settingsView>hr{display:none}
+#settingsView>h3{
+  grid-column:1/-1;
+  margin:0 0 -8px;
+  color:var(--wine);
+  font-size:16px;
+}
+#settingsView>#announcementForm .actions,
+#settingsView>#settingsForm .actions{align-items:flex-start}
+#settingsView .footer-theme-preview{min-height:82px;padding:15px}
+@media(max-width:900px){
+  #settingsView{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #settingsView>.footer-theme-settings{grid-column:1/-1}
+}
+@media(max-width:650px){
+  #settingsView{grid-template-columns:1fr;gap:14px}
+  #settingsView>h2,#settingsView>h3,
+  #settingsView>.footer-theme-settings,
+  #settingsView>#announcementForm,
+  #settingsView>#settingsForm{grid-column:1}
+}
